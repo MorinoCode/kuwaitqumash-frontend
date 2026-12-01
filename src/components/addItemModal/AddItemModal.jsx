@@ -41,6 +41,7 @@ const EMPTY_ITEM = {
   price_per_meter: "",
   country_of_origin: "Kuwait",
   barcode: "",
+  sku: "",
   description: "",
   description_ar: "",
 };
@@ -131,6 +132,7 @@ const AddItemModal = ({
         price_per_meter: itemToEdit.price_per_meter ?? "",
         country_of_origin: itemToEdit.country_of_origin || "Kuwait",
         barcode: itemToEdit.barcode || "",
+        sku: itemToEdit.sku || "",
         description: itemToEdit.description || "",
         description_ar: itemToEdit.description_ar || "",
       });
@@ -183,6 +185,7 @@ const AddItemModal = ({
       price_per_meter: num(form.price_per_meter) ?? 0,
       country_of_origin: form.country_of_origin || undefined,
       barcode: form.barcode || undefined,
+      sku: form.sku || undefined,
       description: form.description || undefined,
       description_ar: form.description_ar || undefined,
       branch_id: activeBranchId || itemToEdit?.branch_id || undefined,
@@ -502,13 +505,31 @@ const AddItemModal = ({
 
             <div className="inventory-form__section">
               <label className="inventory-form__section-label">
-                {t("barcode") || "Barcode"}
+                {t("barcode") || "Barcode"} (EAN-13)
               </label>
               <input
                 className="inventory-form__input"
                 value={form.barcode}
                 onChange={update("barcode")}
-                placeholder={t("barcode_optional_hint") || "Leave empty to generate"}
+                placeholder={
+                  t("barcode_ean13_hint") ||
+                  "Auto-generated GS1 EAN-13, or enter official barcode"
+                }
+              />
+            </div>
+
+            <div className="inventory-form__section">
+              <label className="inventory-form__section-label">
+                {t("sku") || "SKU Code"}
+              </label>
+              <input
+                className="inventory-form__input"
+                value={form.sku}
+                onChange={update("sku")}
+                placeholder={
+                  t("sku_optional_hint") ||
+                  "Auto-generated E-Commerce SKU (e.g. SI-FLO-BLK-4K9M)"
+                }
               />
             </div>
           </div>

@@ -1206,5 +1206,8 @@
   "import_result_tagged_dups": "Existing Tagged",
   "contacts_imported_successfully": "Imported {{count}} contacts successfully",
   "failed_to_import_contacts": "Failed to import contacts",
-  "done": "Done"
+  "done": "Done",
+  "sku": "SKU Code",
+  "sku_optional_hint": "Auto-generated E-Commerce SKU (e.g. SI-FLO-BLK-4K9M)",
+  "barcode_ean13_hint": "Auto-generated GS1 EAN-13, or enter official barcode"
 }

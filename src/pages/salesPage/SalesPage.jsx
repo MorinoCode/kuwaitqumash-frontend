@@ -532,6 +532,7 @@ const SalesPage = () => {
             showItemDropdown={showItemDropdown}
             onAddToCart={addToCart}
             onScanClick={handleCameraScan}
+            onDirectScan={handleScanSuccess}
             onAddItemClick={() => setIsAddItemModalOpen(true)}
             onSearchFocus={() => setShowItemDropdown(true)}
             onSearchBlur={() =>

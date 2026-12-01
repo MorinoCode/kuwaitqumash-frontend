@@ -22,6 +22,7 @@ import {
   useDeleteInventoryItem,
 } from "../../hooks/useInventory";
 import { BarcodeLabel } from "../../components/barcode/BarcodeLabel";
+import { resolveBarcodeRenderConfig } from "../../utils/barcodeFormat";
 import AddItemModal from "../../components/addItemModal/AddItemModal";
 import useBranchStore from "../../store/branchStore";
 
@@ -269,7 +270,28 @@ const ItemDetailsPage = () => {
             </div>
             <div className="item-info__group">
               <label>{t("barcode")}</label>
-              <p className="item-info__value">{item.barcode || "-"}</p>
+              <p className="item-info__value">
+                {item.barcode || "-"}
+                {item.barcode ? (
+                  <span
+                    style={{
+                      marginInlineStart: "0.5rem",
+                      fontSize: "0.72rem",
+                      padding: "0.12rem 0.45rem",
+                      borderRadius: "9999px",
+                      background: "rgba(45, 212, 191, 0.14)",
+                      color: "#2dd4bf",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {resolveBarcodeRenderConfig(item.barcode).standardLabel}
+                  </span>
+                ) : null}
+              </p>
+            </div>
+            <div className="item-info__group">
+              <label>{t("sku") || "SKU"}</label>
+              <p className="item-info__value">{item.sku || "-"}</p>
             </div>
             <div className="item-info__group">
               <label>{t("status")}</label>

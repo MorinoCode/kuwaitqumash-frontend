@@ -1205,5 +1205,8 @@
   "import_result_tagged_dups": "تکراری برچسب‌گذاری‌شده",
   "contacts_imported_successfully": "{{count}} مخاطب با موفقیت اضافه شد",
   "failed_to_import_contacts": "خطا در ایمپورت مخاطبین",
-  "done": "بستن"
+  "done": "بستن",
+  "sku": "کد کالا (SKU)",
+  "sku_optional_hint": "تولید خودکار کد استاندارد فروش آنلاین (مثلاً SI-FLO-BLK-4K9M)",
+  "barcode_ean13_hint": "تولید خودکار بارکد استاندارد EAN-13 یا وارد کردن بارکد رسمی"
 }

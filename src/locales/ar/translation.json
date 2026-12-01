@@ -1206,5 +1206,8 @@
   "import_result_tagged_dups": "مكررون تم وسمهم",
   "contacts_imported_successfully": "تم استيراد {{count}} جهة اتصال بنجاح",
   "failed_to_import_contacts": "فشل استيراد جهات الاتصال",
-  "done": "تم"
+  "done": "تم",
+  "sku": "رمز المنتج (SKU)",
+  "sku_optional_hint": "توليد تلقائي لرمز التجارة الإلكترونية (مثل SI-FLO-BLK-4K9M)",
+  "barcode_ean13_hint": "توليد تلقائي لباركود EAN-13 القياسي أو إدخال باركود رسمي"
 }
