@@ -87,6 +87,7 @@ const SalesPage = () => {
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [paymentMode, setPaymentMode] = useState("paid");
   const [lastInvoice, setLastInvoice] = useState(null);
   const [waConnected, setWaConnected] = useState(false);
   const [printPdfLoading, setPrintPdfLoading] = useState(false);
@@ -397,18 +398,29 @@ const SalesPage = () => {
 
     const actualRemaining = actualGrandTotal - actualTotalPaid;
 
-    if (Math.abs(actualRemaining) > 0.05) {
-      return toast.error(t("payment_mismatch"));
+    if (paymentMode === "paid") {
+      if (Math.abs(actualRemaining) > 0.05) {
+        return toast.error(t("payment_mismatch"));
+      }
+    } else if (paymentMode === "partial") {
+      if (actualTotalPaid <= 0 || actualTotalPaid > actualGrandTotal + 0.05) {
+        return toast.error(
+          t("partial_amount_hint") ||
+            "Enter an amount greater than 0 and less than or equal to the total.",
+        );
+      }
     }
 
-    const hasInvalidAmounts = payments.some((p) => {
-      const amount = parseFloat(p.amount);
-      return isNaN(amount) || amount < 0;
-    });
-    if (hasInvalidAmounts) {
-      return toast.error(
-        t("invalid_payment_amount") || "Invalid payment amounts",
-      );
+    if (paymentMode === "paid" || paymentMode === "partial") {
+      const hasInvalidAmounts = payments.some((p) => {
+        const amount = parseFloat(p.amount);
+        return isNaN(amount) || amount < 0;
+      });
+      if (hasInvalidAmounts) {
+        return toast.error(
+          t("invalid_payment_amount") || "Invalid payment amounts",
+        );
+      }
     }
 
     setIsLoading(true);
@@ -416,6 +428,7 @@ const SalesPage = () => {
     const payload = {
       customer_id: selectedCustomer.id,
       branch_id: activeBranchId,
+      payment_mode: paymentMode,
       items: cart.map((i) => ({
         id: i.id,
         meters: Math.max(0, parseFloat(i.meters) || 0),
@@ -424,14 +437,20 @@ const SalesPage = () => {
         total_price: computeLineTotal(i),
         quantity: Math.max(1, parseInt(i.cartQty, 10) || 1),
       })),
-      payments: payments
-        .filter((p) => parseFloat(p.amount) > 0)
-        .map((p) => ({
-          method: p.method,
-          amount: parseFloat(p.amount),
-          reference: (p.reference || "").trim(),
-        })),
-      notes: "Point of Sale Transaction",
+      payments:
+        paymentMode === "proforma" || paymentMode === "unpaid"
+          ? []
+          : payments
+              .filter((p) => parseFloat(p.amount) > 0)
+              .map((p) => ({
+                method: p.method,
+                amount: parseFloat(p.amount),
+                reference: (p.reference || "").trim(),
+              })),
+      notes:
+        paymentMode === "proforma"
+          ? "Proforma Quote"
+          : "Point of Sale Transaction",
     };
 
     try {
@@ -446,6 +465,7 @@ const SalesPage = () => {
       );
       setIsPreviewOpen(true);
       setCart([]);
+      setPaymentMode("paid");
       setPayments([{ method: "K-Net", amount: "", reference: "" }]);
       setSelectedCustomer(null);
       resetPaymentTracking();
@@ -574,6 +594,15 @@ const SalesPage = () => {
             totalPaid={totalPaid}
             remaining={remaining}
             payments={payments}
+            paymentMode={paymentMode}
+            onPaymentModeChange={(nextMode) => {
+              setPaymentMode(nextMode);
+              if (nextMode === "paid" && grandTotal > 0) {
+                setPayments([{ method: payments[0]?.method || "K-Net", amount: grandTotal.toFixed(3), reference: "" }]);
+              } else if (nextMode === "partial" && grandTotal > 0) {
+                setPayments([{ method: payments[0]?.method || "Cash", amount: (grandTotal / 2).toFixed(3), reference: "" }]);
+              }
+            }}
             onUpdatePayment={updatePayment}
             onAddPayment={addPaymentMethod}
             onRemovePayment={removePayment}
@@ -584,7 +613,11 @@ const SalesPage = () => {
           <button
             className="sales-btn sales-btn--large sales-btn--primary"
             disabled={
-              Math.abs(remaining) > 0.01 || cart.length === 0 || isLoading
+              cart.length === 0 ||
+              isLoading ||
+              (paymentMode === "paid" && Math.abs(remaining) > 0.01) ||
+              (paymentMode === "partial" &&
+                (totalPaid <= 0 || totalPaid > grandTotal + 0.01))
             }
             onClick={handleSubmitSale}
             aria-label={t("complete_sale") || "Complete sale"}
@@ -600,7 +633,12 @@ const SalesPage = () => {
               </>
             ) : (
               <>
-                <CheckCircle size={20} /> {t("complete_sale")}
+                <CheckCircle size={20} />{" "}
+                {paymentMode === "proforma"
+                  ? t("issue_proforma") || "Issue Proforma Quote"
+                  : paymentMode === "unpaid"
+                    ? t("complete_credit_sale") || "Save Unpaid Invoice"
+                    : t("complete_sale")}
               </>
             )}
           </button>

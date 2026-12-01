@@ -167,6 +167,12 @@ export const buildThermalReceiptHtml = (
   const discountVal = Number.parseFloat(invoice?.total_discount || 0);
   const netTotalVal = Number.parseFloat(invoice?.total_amount ?? calculatedSubtotal);
   const grossSubtotal = discountVal > 0 ? netTotalVal + discountVal : calculatedSubtotal;
+  const isProforma = invoice?.status === "Proforma";
+  const paidSum = payments.reduce((sum, p) => sum + (Number.parseFloat(p.amount) || 0), 0);
+  const balanceDue =
+    !isProforma && ["Unpaid", "Partially Paid"].includes(invoice?.status)
+      ? Math.max(0, netTotalVal - paidSum)
+      : 0;
 
   return `<!DOCTYPE html>
 <html lang="${escapeHtml(normalizedLang)}" dir="${isRtl ? "rtl" : "ltr"}">
@@ -208,6 +214,7 @@ export const buildThermalReceiptHtml = (
 </head>
 <body>
   <div class="center store">${escapeHtml(effectiveStoreName || invoice?.branch?.name || "")}</div>
+  ${isProforma ? `<div class="center" style="font-weight:bold; font-size:12px; margin:2px 0;">فاتورة مبدئية (عرض سعر)</div>` : ""}
   ${
     invoice?.branch?.name && invoice.branch.name !== effectiveStoreName
       ? `<div class="center" style="font-size: 10.5px; color: #333; margin-bottom: 2px;">${escapeHtml(invoice.branch.name)}</div>`
@@ -248,6 +255,13 @@ export const buildThermalReceiptHtml = (
     <span>${formatKwd(netTotalVal)} ${labels.kwd}</span>
   </div>
   ${paymentRows ? `<div class="divider"></div><div style="font-weight:bold;margin-bottom:2px;">${escapeHtml(labels.payments)}</div>${paymentRows}` : ""}
+  ${
+    balanceDue > 0.001
+      ? `<div class="divider"></div>
+         <div class="row"><span>المدفوع</span><span>${formatKwd(paidSum)} ${labels.kwd}</span></div>
+         <div class="row grand"><span>المبلغ المتبقي</span><span>${formatKwd(balanceDue)} ${labels.kwd}</span></div>`
+      : ""
+  }
   <div class="divider"></div>
   <div class="footer">
     ${escapeHtml(labels.thanks)}

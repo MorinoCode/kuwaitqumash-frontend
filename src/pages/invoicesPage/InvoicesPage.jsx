@@ -15,6 +15,11 @@ import Pagination from "../../components/pagination/Pagination";
 import { OldInvoicesTab, ExportExcelModal } from "./OldInvoicesSection";
 import { printThermalReceipt } from "../../utils/thermalPrint";
 import { exportInvoiceB2BFile } from "../../hooks/useInventoryB2B";
+import { useVoidProforma } from "../../hooks/useInvoicePayments";
+import {
+  RecordPaymentModal,
+  ConvertProformaModal,
+} from "../../components/invoices/InvoicePaymentModals";
 import "./InvoicesPage.css";
 import {
   FileText,
@@ -27,6 +32,9 @@ import {
   Loader,
   RotateCcw,
   Printer,
+  CreditCard,
+  FileCheck2,
+  Ban,
 } from "lucide-react";
 
 const InvoicesPage = () => {
@@ -53,8 +61,12 @@ const InvoicesPage = () => {
   const [waCustomPhone, setWaCustomPhone] = useState({});
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [paymentModalInvoice, setPaymentModalInvoice] = useState(null);
+  const [convertModalInvoice, setConvertModalInvoice] = useState(null);
+  const voidProformaMutation = useVoidProforma();
   const [selectedBranchIds, setSelectedBranchIds] = useState([]);
   const [activeTab, setActiveTab] = useState("current");
   const [pagination, setPagination] = useState({
@@ -135,6 +147,7 @@ const InvoicesPage = () => {
         : undefined,
     branch_id: !isOwner ? activeBranchId : undefined,
     search: debouncedSearchTerm || undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
     start_date: startDate || undefined,
     end_date: endDate || undefined,
     page: pagination.currentPage,
@@ -562,6 +575,41 @@ const InvoicesPage = () => {
             </button>
           </div>
 
+          <div className="invoices-status-bar">
+            <div className="invoices-status-pills">
+              {[
+                { id: "all", label: t("inv_filter_all") || "All" },
+                { id: "outstanding", label: t("inv_filter_outstanding") || "Unpaid / Partial" },
+                { id: "Paid", label: t("inv_status_paid") || "Paid" },
+                { id: "Partially Paid", label: t("inv_status_partially_paid") || "Partially Paid" },
+                { id: "Unpaid", label: t("inv_status_unpaid") || "Unpaid" },
+                { id: "Proforma", label: t("inv_status_proforma") || "Proforma" },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  className={`invoices-status-pill ${statusFilter === st.id ? "invoices-status-pill--active" : ""}`}
+                  onClick={() => {
+                    setStatusFilter(st.id);
+                    setPagination((p) => ({ ...p, currentPage: 1 }));
+                  }}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            {(invoicesData?.summary?.outstanding_balance || 0) > 0 ? (
+              <div className="invoices-outstanding-badge">
+                <span>{t("outstanding_receivables") || "Outstanding Balance"}:</span>
+                <strong>
+                  {(invoicesData.summary.outstanding_balance || 0).toFixed(3)} {t("kwd")}
+                </strong>
+                <small>({invoicesData.summary.outstanding_count})</small>
+              </div>
+            ) : null}
+          </div>
+
           <div className="invoices-table-container">
             <div className="invoices-table-wrapper">
               <table className="invoices-table">
@@ -570,12 +618,19 @@ const InvoicesPage = () => {
                     <th>{t("invoice_no")}</th>
                     <th>{t("date")}</th>
                     <th>{t("customer")}</th>
+                    <th>{t("status") || "Status"}</th>
                     <th>{t("total_amount")}</th>
                     <th>{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="invoices-table__body">
-                  {(invoices || []).map((inv) => (
+                  {(invoices || []).map((inv) => {
+                    const statusSlug = String(inv?.status || "Paid")
+                      .toLowerCase()
+                      .replace(/\s+/g, "_");
+                    const balanceDue = parseFloat(inv?.balance_due || 0);
+                    const paidAmount = parseFloat(inv?.paid_amount || 0);
+                    return (
                     <tr key={inv.id} className="invoices-row">
                       <td className="invoices-row__cell invoices-row__no" data-label={t("invoice_no")}>
                         {inv?.invoice_number || "--"}
@@ -598,13 +653,63 @@ const InvoicesPage = () => {
                       <td className="invoices-row__cell invoices-row__customer" data-label={t("customer")}>
                         {inv.customer ? inv.customer.full_name : t("unknown")}
                       </td>
+                      <td className="invoices-row__cell" data-label={t("status") || "Status"}>
+                        <span className={`inv-status-badge inv-status-badge--${statusSlug}`}>
+                          {t(`inv_status_${statusSlug}`) || inv.status || "Paid"}
+                        </span>
+                      </td>
                       <td className="invoices-row__cell invoices-row__amount" data-label={t("total_amount")}>
-                        {(parseFloat(inv?.total_amount) || 0).toFixed(3)}{" "}
-                        {t("kwd")}
+                        <div>
+                          {(parseFloat(inv?.total_amount) || 0).toFixed(3)}{" "}
+                          {t("kwd")}
+                        </div>
+                        {balanceDue > 0.001 ? (
+                          <small className="invoices-row__balance-due">
+                            {t("paid")}: {paidAmount.toFixed(3)} •{" "}
+                            {t("balance_due") || "Due"}: {balanceDue.toFixed(3)}
+                          </small>
+                        ) : null}
                       </td>
                       <td className="invoices-row__cell" data-label={t("actions")}>
                         <div className="invoices-actions">
+                          {(inv.status === "Unpaid" ||
+                            inv.status === "Partially Paid") && (
+                            <button
+                              type="button"
+                              className="invoices-btn invoices-btn--pay"
+                              onClick={() => setPaymentModalInvoice(inv)}
+                              title={t("record_payment") || "Record Payment"}
+                            >
+                              <CreditCard size={15} />
+                              <span>{t("record_payment_short") || "Pay"}</span>
+                            </button>
+                          )}
+                          {inv.status === "Proforma" && (
+                            <>
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--convert"
+                                onClick={() => setConvertModalInvoice(inv)}
+                                title={t("convert_proforma_title") || "Convert to Final Invoice"}
+                              >
+                                <FileCheck2 size={15} />
+                                <span>{t("convert_proforma_short") || "Convert"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--refund"
+                                disabled={voidProformaMutation.isPending}
+                                onClick={() => voidProformaMutation.mutate(inv.id)}
+                                title={t("cancel_proforma") || "Cancel Proforma"}
+                              >
+                                <Ban size={15} />
+                                <span>{t("cancel") || "Cancel"}</span>
+                              </button>
+                            </>
+                          )}
                           {(inv.status === "Paid" ||
+                            inv.status === "Partially Paid" ||
+                            inv.status === "Unpaid" ||
                             inv.status === "Partially Refunded") && (
                             <button
                               className="invoices-btn invoices-btn--refund"
@@ -736,10 +841,10 @@ const InvoicesPage = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                   {invoices.length === 0 && !loading && (
                     <tr>
-                      <td colSpan="5" className="invoices-empty">
+                      <td colSpan="6" className="invoices-empty">
                         {t("no_invoices_found")}
                       </td>
                     </tr>
@@ -747,7 +852,7 @@ const InvoicesPage = () => {
                   {invoices.length > 0 &&
                     invoices.some((inv) => waStep[inv.id] === "input") && (
                       <tr>
-                        <td colSpan="5" style={{ padding: "10px" }}>
+                        <td colSpan="6" style={{ padding: "10px" }}>
                           <div style={{ fontSize: "0.8rem", opacity: 0.7 }}>
                             {t("whatsapp_input_hint") ||
                               "Enter phone number above to send invoice via WhatsApp"}
@@ -809,6 +914,22 @@ const InvoicesPage = () => {
           onExport={handleExportExcel}
         />
       )}
+
+      {paymentModalInvoice ? (
+        <RecordPaymentModal
+          invoice={paymentModalInvoice}
+          theme={theme}
+          onClose={() => setPaymentModalInvoice(null)}
+        />
+      ) : null}
+
+      {convertModalInvoice ? (
+        <ConvertProformaModal
+          invoice={convertModalInvoice}
+          theme={theme}
+          onClose={() => setConvertModalInvoice(null)}
+        />
+      ) : null}
     </div>
   );
 };

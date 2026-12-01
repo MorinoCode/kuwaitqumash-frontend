@@ -16,6 +16,12 @@ vi.mock("../../hooks/useBranches", () => ({
   useBranches: vi.fn(),
 }));
 
+vi.mock("../../hooks/useInvoicePayments", () => ({
+  useRecordInvoicePayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useConvertProforma: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useVoidProforma: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+
 vi.mock("../../api/axios", () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));

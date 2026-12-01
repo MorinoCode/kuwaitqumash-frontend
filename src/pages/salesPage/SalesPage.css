@@ -1419,3 +1419,52 @@ html[dir="rtl"] .sales-payment__input {
     display: flex;
   }
 }
+
+
+.sales-payment__modes {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.45rem;
+    margin-bottom: 0.75rem;
+}
+
+.sales-payment__mode-btn {
+    padding: 0.48rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    background: transparent;
+    color: inherit;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    white-space: nowrap;
+}
+
+.sales-payment__mode-btn:hover {
+    border-color: rgba(45, 212, 191, 0.55);
+}
+
+.sales-payment__mode-btn--active {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.sales-payment__mode-note {
+    padding: 0.65rem 0.85rem;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    line-height: 1.45;
+    background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+    color: #38bdf8;
+    margin-bottom: 0.75rem;
+}
+
+.sales-payment__mode-note--credit {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: rgba(245, 158, 11, 0.35);
+    color: #f59e0b;
+}
