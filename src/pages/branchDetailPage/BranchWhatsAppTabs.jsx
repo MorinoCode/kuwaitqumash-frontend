@@ -1,5 +1,5 @@
 import React from "react";
-import { Save, Send, Loader2, QrCode, Users } from "lucide-react";
+import { Save, Send, Loader2, QrCode, Users, Mail } from "lucide-react";
 import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
 
 const BranchWhatsAppTabs = ({
@@ -14,9 +14,12 @@ const BranchWhatsAppTabs = ({
   saving,
   setSaving,
   receiveActive,
+  emailReceiveActive = false,
+  emailStatus = null,
   updateBranchMutation,
   refetchBranch,
   handleSaveReceive,
+  handleSaveEmailReceive,
   isConnected,
   waStatus,
   handleDisconnectWa,
@@ -126,6 +129,119 @@ const BranchWhatsAppTabs = ({
               )}{" "}
               {receiveActive
                 ? t("change_number") || "Change number"
+                : t("save")}
+            </button>
+          </div>
+        </div>
+      </section>
+    )}
+
+    {activeTab === tabReceive && (
+      <section className="branch-detail__card" style={{ marginTop: "1.25rem" }}>
+        <h2 className="branch-detail__card-title">
+          <Mail size={18} style={{ verticalAlign: "middle", marginInlineEnd: 6 }} />
+          {t("receive_invoice_email_title") || "Receive invoices via Email"}
+        </h2>
+        <p className="branch-detail__hint">
+          {t("receive_invoice_email_hint") ||
+            "Automatically receive a PDF copy of every finalized sale invoice from this branch (Proforma quotes are excluded)."}
+        </p>
+
+        {emailStatus && (
+          <p className="branch-detail__status" style={{ marginBottom: "0.75rem" }}>
+            {t("email_server_status") || "Email service"}:{" "}
+            <span
+              className={
+                emailStatus.configured
+                  ? "branch-detail__status--ok"
+                  : "branch-detail__status--off"
+              }
+            >
+              {emailStatus.configured
+                ? `${t("configured") || "Configured"} (${emailStatus.provider})`
+                : t("not_configured_yet") || "Not configured in server .env yet"}
+            </span>
+          </p>
+        )}
+
+        <div className="branch-detail__form">
+          <label>{t("store_owner_email") || "Store Owner Email"}</label>
+          <input
+            type="email"
+            dir="ltr"
+            className="branch-detail__input"
+            placeholder={t("email_placeholder") || "owner@store.com"}
+            value={form.email_invoice_to_store_address || ""}
+            onChange={(e) =>
+              setForm((f) => ({
+                ...f,
+                email_invoice_to_store_address: e.target.value,
+              }))
+            }
+          />
+          <label className="branch-detail__toggle">
+            <input
+              type="checkbox"
+              checked={!!form.email_invoice_to_store_enabled}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  email_invoice_to_store_enabled: e.target.checked,
+                }))
+              }
+            />
+            <span>
+              {t("activate_receive_invoice_email") ||
+                "Activate automatic invoice emails for this branch"}
+            </span>
+          </label>
+          <div className="branch-detail__form-actions">
+            <button
+              type="button"
+              className="branch-detail__btn branch-detail__btn--secondary"
+              disabled={saving || !emailReceiveActive}
+              onClick={async () => {
+                setSaving(true);
+                try {
+                  await updateBranchMutation.mutateAsync({
+                    id,
+                    data: {
+                      email_invoice_to_store_enabled: false,
+                      email_invoice_to_store_address:
+                        form.email_invoice_to_store_address?.trim() || null,
+                    },
+                  });
+                  setForm((f) => ({
+                    ...f,
+                    email_invoice_to_store_enabled: false,
+                  }));
+                  refetchBranch();
+                } catch {
+                  void 0;
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            >
+              {t("deactivate") || "Deactivate"}
+            </button>
+            <button
+              type="button"
+              className="branch-detail__btn branch-detail__btn--primary"
+              onClick={handleSaveEmailReceive}
+              disabled={
+                saving ||
+                (form.email_invoice_to_store_enabled &&
+                  !(form.email_invoice_to_store_address || "").trim())
+              }
+            >
+              {saving ? (
+                <Loader2 size={16} className="spin" />
+              ) : (
+                <Save size={16} />
+              )}{" "}
+              {emailReceiveActive
+                ? t("update_email") || "Update email"
                 : t("save")}
             </button>
           </div>

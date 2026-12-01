@@ -67,6 +67,15 @@ const CustomerFormModal = ({
 
                     <input
                         className="customer-form__input"
+                        type="email"
+                        placeholder={t('email_optional') || 'Email (optional)'}
+                        value={formData.email || ''}
+                        onChange={e => setFormData({...formData, email: e.target.value})}
+                        aria-label={t('email_optional') || 'Email (optional)'}
+                    />
+
+                    <input
+                        className="customer-form__input"
                         placeholder={t('address')}
                         value={formData.address}
                         onChange={e => setFormData({...formData, address: e.target.value})}

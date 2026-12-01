@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { X, CheckCircle, Printer, MessageCircle, Loader, Edit2 } from 'lucide-react';
+import { X, CheckCircle, Printer, MessageCircle, Mail, Loader, Edit2, Send } from 'lucide-react';
 import { printThermalReceipt } from '../../utils/thermalPrint';
 import useTenantStore from '../../store/tenantStore';
 
@@ -11,17 +11,41 @@ const InvoicePreviewModal = ({
     waStep,
     waCustomPhone,
     waSending,
+    emailSending = false,
     printPdfLoading,
     onClose,
     onOpenPDF,
     onPrintThermal,
     onSendWa,
+    onSendEmail,
     onEditPhone,
     onCancelEditPhone
 }) => {
     const { t } = useTranslation();
+    const [emailOpen, setEmailOpen] = useState(false);
+    const [customEmail, setCustomEmail] = useState('');
 
     if (!isOpen || !lastInvoice) return null;
+
+    const handleCloseModal = () => {
+        setEmailOpen(false);
+        setCustomEmail('');
+        onClose();
+    };
+
+    const handleOpenEmailForm = () => {
+        setCustomEmail(lastInvoice?.customer?.email || '');
+        setEmailOpen(true);
+    };
+
+    const handleEmailSubmit = async (e) => {
+        e.preventDefault();
+        if (!customEmail.trim() || !onSendEmail) return;
+        const ok = await onSendEmail(customEmail.trim());
+        if (ok) {
+            setEmailOpen(false);
+        }
+    };
 
     return (
         <div className="sales-modal-overlay">
@@ -30,7 +54,7 @@ const InvoicePreviewModal = ({
                     <h2>{t('invoice_created')}</h2>
                     <button
                         className="sales-modal__close"
-                        onClick={onClose}
+                        onClick={handleCloseModal}
                         aria-label={t('close') || 'Close modal'}
                     >
                         <X size={24}/>
@@ -129,10 +153,69 @@ const InvoicePreviewModal = ({
                         </div>
                     )}
 
+                    {emailOpen && (
+                        <form onSubmit={handleEmailSubmit} className="sales-modal__wa-flow">
+                            <label className="sales-modal__phone-label" style={{ display: 'block', marginBottom: 6 }}>
+                                {t('recipient_email') || 'Recipient Email'}:
+                            </label>
+                            <div className="sales-modal__wa-input-wrapper">
+                                <input
+                                    type="email"
+                                    dir="ltr"
+                                    required
+                                    autoFocus
+                                    className="sales-modal__wa-input"
+                                    placeholder={t('email_placeholder') || 'customer@example.com'}
+                                    value={customEmail}
+                                    onChange={(e) => setCustomEmail(e.target.value)}
+                                    disabled={emailSending}
+                                    aria-label={t('recipient_email') || 'Recipient Email'}
+                                />
+                                <button
+                                    type="button"
+                                    className="sales-modal__wa-edit-btn"
+                                    onClick={() => setEmailOpen(false)}
+                                    disabled={emailSending}
+                                    title={t('cancel') || 'Cancel'}
+                                    aria-label={t('cancel') || 'Cancel'}
+                                >
+                                    <X size={16} />
+                                </button>
+                            </div>
+                            <div className="sales-modal__wa-btns" style={{ marginTop: 10 }}>
+                                <button
+                                    type="button"
+                                    className="sales-btn sales-btn--secondary"
+                                    onClick={() => setEmailOpen(false)}
+                                    disabled={emailSending}
+                                >
+                                    {t('cancel')}
+                                </button>
+                                <button
+                                    type="submit"
+                                    className="sales-btn sales-btn--email"
+                                    disabled={emailSending || !customEmail.trim()}
+                                >
+                                    {emailSending ? (
+                                        <>
+                                            <Loader size={16} className="sales-spin" style={{ marginInlineEnd: 6 }} />
+                                            {t('sending') || 'Sending...'}
+                                        </>
+                                    ) : (
+                                        <>
+                                            <Send size={16} style={{ marginInlineEnd: 6 }} />
+                                            {t('send_email') || 'Send Email'}
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </form>
+                    )}
+
                     <div className="sales-modal__actions">
                         <button
                             className="sales-btn sales-btn--secondary"
-                            onClick={onClose}
+                            onClick={handleCloseModal}
                             aria-label={t('close') || 'Close'}
                         >
                             {t('close')}
@@ -166,6 +249,18 @@ const InvoicePreviewModal = ({
                             <Printer size={18} style={{marginRight:8}}/>
                             {t('print_thermal') || 'Thermal 80mm'}
                         </button>
+                        {onSendEmail && !emailOpen && (
+                            <button
+                                type="button"
+                                className="sales-btn sales-btn--email"
+                                onClick={handleOpenEmailForm}
+                                title={t('send_email') || 'Send Email'}
+                                aria-label={t('send_email') || 'Send Email'}
+                            >
+                                <Mail size={18} style={{ marginInlineEnd: 8 }} />
+                                {t('send_email') || 'Send Email'}
+                            </button>
+                        )}
                         {waConnected && waStep === null && (
                             <button
                                 type="button"

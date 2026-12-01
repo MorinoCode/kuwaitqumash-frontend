@@ -20,6 +20,7 @@ import {
   RecordPaymentModal,
   ConvertProformaModal,
 } from "../../components/invoices/InvoicePaymentModals";
+import SendInvoiceEmailModal from "../../components/invoices/SendInvoiceEmailModal";
 import "./InvoicesPage.css";
 import {
   FileText,
@@ -29,6 +30,7 @@ import {
   X,
   Filter,
   MessageCircle,
+  Mail,
   Loader,
   RotateCcw,
   Printer,
@@ -66,6 +68,7 @@ const InvoicesPage = () => {
   const [endDate, setEndDate] = useState("");
   const [paymentModalInvoice, setPaymentModalInvoice] = useState(null);
   const [convertModalInvoice, setConvertModalInvoice] = useState(null);
+  const [emailModalInvoice, setEmailModalInvoice] = useState(null);
   const voidProformaMutation = useVoidProforma();
   const [selectedBranchIds, setSelectedBranchIds] = useState([]);
   const [activeTab, setActiveTab] = useState("current");
@@ -763,6 +766,18 @@ const InvoicesPage = () => {
                             )}
                             <span>{t("b2b_invoice_btn") || "B2B File"}</span>
                           </button>
+                          {inv.status !== "Void" && (
+                            <button
+                              type="button"
+                              className="invoices-btn invoices-btn--email"
+                              onClick={() => setEmailModalInvoice(inv)}
+                              title={t("send_email") || "Send Email"}
+                              aria-label={t("send_email") || "Send Email"}
+                            >
+                              <Mail size={15} />
+                              <span>{t("email_short") || "Email"}</span>
+                            </button>
+                          )}
 
                           {branchWaStatus[inv.branch_id] && (
                             <>
@@ -928,6 +943,14 @@ const InvoicesPage = () => {
           invoice={convertModalInvoice}
           theme={theme}
           onClose={() => setConvertModalInvoice(null)}
+        />
+      ) : null}
+
+      {emailModalInvoice ? (
+        <SendInvoiceEmailModal
+          invoice={emailModalInvoice}
+          theme={theme}
+          onClose={() => setEmailModalInvoice(null)}
         />
       ) : null}
     </div>

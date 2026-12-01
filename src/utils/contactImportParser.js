@@ -103,10 +103,18 @@ const scorePhonePriority = (meta = "") => {
   return score;
 };
 
+const EMAIL_RE = /^[^\s@<>()[\]\\,;:"']+@[^\s@<>()[\]\\,;:"']+\.[^\s@<>()[\]\\,;:"']{2,}$/;
+
+const cleanEmailValue = (raw) => {
+  const cleaned = String(raw || "").trim().toLowerCase().slice(0, 255);
+  return EMAIL_RE.test(cleaned) ? cleaned : "";
+};
+
 const buildContactRecord = ({
   index,
   fullName,
   phoneCandidates = [],
+  email = "",
   address = "",
   notes = "",
 }) => {
@@ -156,10 +164,13 @@ const buildContactRecord = ({
   }
   const finalNotes = noteParts.join("\n").slice(0, 2000);
 
+  const cleanEmail = cleanEmailValue(email);
+
   return {
     tempId: `imp-${index}-${primary.canonical}`,
     full_name: finalName,
     phone: primary.display,
+    email: cleanEmail,
     canonical_phone: primary.canonical,
     extra_phones: extraPhones,
     address: cleanAddress,
@@ -226,6 +237,7 @@ export const parseVcfContacts = (rawText) => {
   let orgFallback = "";
   let nickFallback = "";
   let phones = [];
+  let email = "";
   let address = "";
   let notes = [];
 
@@ -235,6 +247,7 @@ export const parseVcfContacts = (rawText) => {
       index: cardIdx,
       fullName,
       phoneCandidates: phones,
+      email,
       address,
       notes: notes.join("\n"),
     });
@@ -262,6 +275,7 @@ export const parseVcfContacts = (rawText) => {
       orgFallback = "";
       nickFallback = "";
       phones = [];
+      email = "";
       address = "";
       notes = [];
       continue;
@@ -323,6 +337,9 @@ export const parseVcfContacts = (rawText) => {
           phones.push({ value: v, meta: paramsUpper });
         }
       }
+    } else if (propName === "EMAIL" && !email) {
+      const val = cleanEmailValue(decodeVcardValue(rawValue, paramsUpper));
+      if (val) email = val;
     } else if (propName === "ADR" && !address) {
       // ADR:PO;Ext;Street;City;Region;Postal;Country
       const parts = rawValue
@@ -437,6 +454,7 @@ export const parseCsvContacts = (rawText) => {
   const lastNameCols = [];
   const orgCols = [];
   const phoneCols = [];
+  const emailCols = [];
   const addressCols = [];
   const notesCols = [];
 
@@ -480,6 +498,12 @@ export const parseCsvContacts = (rawText) => {
       h.includes("رقم")
     ) {
       phoneCols.push({ idx, meta: h });
+    } else if (
+      (h.includes("email") || h.includes("e-mail") || h.includes("ایمیل") || h.includes("البريد")) &&
+      !h.includes("type") &&
+      !h.includes("label")
+    ) {
+      emailCols.push(idx);
     } else if (
       (h.includes("address") &&
         (h.includes("formatted") || h === "address" || h.includes("street"))) ||
@@ -546,10 +570,13 @@ export const parseCsvContacts = (rawText) => {
       .filter(Boolean)
       .join("\n");
 
+    const email = cleanEmailValue(pickFirst(emailCols));
+
     const record = buildContactRecord({
       index: r,
       fullName,
       phoneCandidates,
+      email,
       address,
       notes,
     });

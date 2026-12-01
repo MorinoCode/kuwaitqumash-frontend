@@ -298,6 +298,37 @@ html[dir="rtl"] .invoices-table { text-align: right; }
     background: #0284c7;
     color: #fff;
 }
+.invoices-btn--email {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+    opacity: 0.92;
+}
+.invoices-btn--email:hover:not(:disabled) {
+    background: #6366f1;
+    color: #fff;
+}
+.invoices-btn--email-send {
+    background: #6366f1;
+    color: #fff;
+    opacity: 1;
+}
+.invoices-btn--email-send:hover:not(:disabled) {
+    background: #4f46e5;
+    color: #fff;
+}
+.inv-email-save-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    opacity: 0.9;
+}
+.inv-email-save-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #6366f1;
+}
 .invoices-btn--refund {
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;

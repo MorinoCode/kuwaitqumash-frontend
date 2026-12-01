@@ -23,6 +23,7 @@ import {
   ShoppingBag,
   Download,
   Phone,
+  Mail,
   Edit,
   Trash2,
   X,
@@ -34,6 +35,7 @@ import {
 const emptyForm = {
   full_name: "",
   phone: "",
+  email: "",
   gender: "M",
   address: "",
   type: "Regular",
@@ -101,6 +103,7 @@ const CustomerDetailsPage = () => {
       setFormData({
         full_name: data.customer.full_name || "",
         phone: data.customer.phone || "",
+        email: data.customer.email || "",
         gender: data.customer.gender || "M",
         address: data.customer.address || "",
         type: data.customer.type || "Regular",
@@ -135,6 +138,7 @@ const CustomerDetailsPage = () => {
     const payload = {
       full_name: formData.full_name.trim().substring(0, 255),
       phone: normalizeToLatinDigits(formData.phone || "").trim().substring(0, 50),
+      email: formData.email ? formData.email.trim().toLowerCase().substring(0, 255) : "",
       gender: formData.gender || "M",
       type: formData.type || "Regular",
       address: formData.address ? formData.address.trim().substring(0, 500) : "",
@@ -321,6 +325,13 @@ const CustomerDetailsPage = () => {
                   <span className="customer-profile__label">{t("phone")}:</span>
                   <span className="customer-profile__value">
                     {customer.phone}
+                  </span>
+                </div>
+                <div className="customer-profile__info-item">
+                  <Mail size={14} className="customer-profile__icon" />
+                  <span className="customer-profile__label">{t("email") || "Email"}:</span>
+                  <span className="customer-profile__value" dir="ltr">
+                    {customer.email || "-"}
                   </span>
                 </div>
                 <div className="customer-profile__info-item">
@@ -579,6 +590,17 @@ const CustomerDetailsPage = () => {
                   <option value="F">{t("female")}</option>
                 </select>
               </div>
+
+              <input
+                className="customers-form__input"
+                type="email"
+                dir="ltr"
+                placeholder={t("email_optional") || "Email (optional)"}
+                value={formData.email || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+              />
 
               <input
                 className="customers-form__input"

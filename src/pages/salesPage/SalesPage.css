@@ -770,6 +770,17 @@ html[dir="rtl"] .sales-payment__input {
 .sales-btn--wa:hover:not(:disabled) {
   background: rgba(37, 211, 102, 0.3);
 }
+.sales-btn--email {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+.sales-btn--email:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.32);
+}
+.sales-btn--email:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 .sales-btn--wa:disabled {
   opacity: 0.5;
   cursor: not-allowed;

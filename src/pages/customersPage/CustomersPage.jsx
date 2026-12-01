@@ -39,6 +39,7 @@ import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 const emptyForm = {
   full_name: "",
   phone: "",
+  email: "",
   gender: "M",
   address: "",
   type: "Regular",
@@ -61,7 +62,12 @@ const CustomerRow = React.memo(({ customer, onRowClick, onEdit, onDelete, t }) =
         {customer.full_name}
       </td>
       <td className="customers-table__cell" data-label={t("phone")}>
-        {customer.phone}
+        <div>{customer.phone}</div>
+        {customer.email ? (
+          <small style={{ display: "block", opacity: 0.72, fontSize: "0.78rem" }} dir="ltr">
+            {customer.email}
+          </small>
+        ) : null}
       </td>
       <td className="customers-table__cell" data-label={t("gender")}>
         {customer.gender === "F" ? t("female") : t("male")}
@@ -263,6 +269,7 @@ const CustomersPage = () => {
       phone: normalizeToLatinDigits(formData.phone || "")
         .trim()
         .substring(0, 50),
+      email: formData.email ? formData.email.trim().toLowerCase().substring(0, 255) : "",
       gender: formData.gender || "M",
       type: formData.type || "Regular",
       address: formData.address ? formData.address.trim().substring(0, 500) : "",
@@ -315,6 +322,7 @@ const CustomersPage = () => {
     setFormData({
       full_name: customer.full_name || "",
       phone: customer.phone || "",
+      email: customer.email || "",
       gender: customer.gender || "M",
       address: customer.address || "",
       type: customer.type || "Regular",
@@ -354,6 +362,15 @@ const CustomersPage = () => {
           <option value="F">{t("female")}</option>
         </select>
       </div>
+
+      <input
+        className="customers-form__input"
+        type="email"
+        dir="ltr"
+        placeholder={t("email_optional") || "Email (optional)"}
+        value={formData.email || ""}
+        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+      />
 
       <input
         className="customers-form__input"

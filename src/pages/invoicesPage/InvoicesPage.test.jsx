@@ -20,6 +20,7 @@ vi.mock("../../hooks/useInvoicePayments", () => ({
   useRecordInvoicePayment: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useConvertProforma: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useVoidProforma: () => ({ mutate: vi.fn(), isPending: false }),
+  useSendInvoiceEmail: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 vi.mock("../../api/axios", () => ({

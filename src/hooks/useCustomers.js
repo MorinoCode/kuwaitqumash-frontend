@@ -195,6 +195,7 @@ export const useImportCustomers = () => {
           contacts: chunk.map((c) => ({
             full_name: c.full_name,
             phone: c.phone,
+            email: c.email || null,
             address: c.address || null,
             notes: c.notes || null,
             gender: c.gender || "M",

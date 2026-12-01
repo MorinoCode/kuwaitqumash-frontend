@@ -13,6 +13,7 @@ import { useAuth } from "../../context/AuthContext";
 import useBranchStore from "../../store/branchStore";
 import useSaleDraftStore from "../../store/saleDraftStore";
 import { useCreateSale, useSendInvoiceWhatsApp } from "../../hooks/useInvoices";
+import { useSendInvoiceEmail } from "../../hooks/useInvoicePayments";
 import {
   useCustomers,
   useCreateCustomer,
@@ -75,6 +76,7 @@ const SalesPage = () => {
   const { data: availableTags = [] } = useCustomerTags();
   const createCustomerTagMutation = useCreateCustomerTag();
   const sendInvoiceWhatsAppMutation = useSendInvoiceWhatsApp();
+  const sendInvoiceEmailMutation = useSendInvoiceEmail();
 
   const defaultPayments = useMemo(
     () => [{ method: "K-Net", amount: "", reference: "" }],
@@ -107,6 +109,7 @@ const SalesPage = () => {
   const [formData, setFormData] = useState({
     full_name: "",
     phone: "",
+    email: "",
     gender: "M",
     address: "",
     type: "Regular",
@@ -494,12 +497,27 @@ const SalesPage = () => {
     }
   };
 
+  const handleSendEmail = async (email) => {
+    if (!lastInvoice?.id) return false;
+    try {
+      await sendInvoiceEmailMutation.mutateAsync({
+        id: lastInvoice.id,
+        email,
+        save_to_customer: Boolean(lastInvoice?.customer && !lastInvoice?.customer?.email),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleSaveNewCustomer = async (e) => {
     e.preventDefault();
     try {
       setIsSavingCustomer(true);
       const customerData = {
         ...formData,
+        email: formData.email ? formData.email.trim().toLowerCase() : "",
         branch_id: activeBranchId,
       };
 
@@ -512,6 +530,7 @@ const SalesPage = () => {
       setFormData({
         full_name: "",
         phone: "",
+        email: "",
         gender: "M",
         address: "",
         type: "Regular",
@@ -652,6 +671,7 @@ const SalesPage = () => {
         waStep={waStep}
         waCustomPhone={waCustomPhone}
         waSending={waSending}
+        emailSending={sendInvoiceEmailMutation.isPending}
         printPdfLoading={printPdfLoading}
         onClose={() => {
           setIsPreviewOpen(false);
@@ -660,6 +680,7 @@ const SalesPage = () => {
         }}
         onOpenPDF={handleOpenPDF}
         onSendWa={handleSendWa}
+        onSendEmail={handleSendEmail}
         onEditPhone={(phone) => {
           setWaCustomPhone(phone);
           setWaStep("input");

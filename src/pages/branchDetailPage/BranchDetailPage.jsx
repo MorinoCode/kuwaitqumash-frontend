@@ -64,8 +64,12 @@ export default function BranchDetailPage() {
     whatsapp_invoice_enabled: false,
     whatsapp_invoice_to_store_enabled: false,
     whatsapp_invoice_to_store_phone: "",
+    email_invoice_enabled: false,
+    email_invoice_to_store_enabled: false,
+    email_invoice_to_store_address: "",
   });
   const [saving, setSaving] = useState(false);
+  const [emailStatus, setEmailStatus] = useState(null);
 
   const [waStatus, setWaStatus] = useState(null);
   const [qrDataUrl, setQrDataUrl] = useState(null);
@@ -138,9 +142,29 @@ export default function BranchDetailPage() {
           !!branch.whatsapp_invoice_to_store_enabled,
         whatsapp_invoice_to_store_phone:
           branch.whatsapp_invoice_to_store_phone || "",
+        email_invoice_enabled: !!branch.email_invoice_enabled,
+        email_invoice_to_store_enabled: !!branch.email_invoice_to_store_enabled,
+        email_invoice_to_store_address:
+          branch.email_invoice_to_store_address || "",
       });
     }
   }, [branch]);
+
+  useEffect(() => {
+    if (!isOwner && !isManager) return;
+    let active = true;
+    api
+      .get("/sales/email-status")
+      .then((res) => {
+        if (active) setEmailStatus(res.data?.data || { configured: false, provider: null });
+      })
+      .catch(() => {
+        if (active) setEmailStatus({ configured: false, provider: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOwner, isManager]);
 
   const fetchWaStatus = useCallback(async () => {
     try {
@@ -196,6 +220,23 @@ export default function BranchDetailPage() {
             form.whatsapp_invoice_to_store_enabled,
           whatsapp_invoice_to_store_phone:
             form.whatsapp_invoice_to_store_phone.trim() || null,
+        },
+      });
+      refetchBranch();
+    } catch { void 0; } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEmailReceive = async () => {
+    setSaving(true);
+    try {
+      await updateBranchMutation.mutateAsync({
+        id,
+        data: {
+          email_invoice_to_store_enabled: form.email_invoice_to_store_enabled,
+          email_invoice_to_store_address:
+            form.email_invoice_to_store_address.trim().toLowerCase() || null,
         },
       });
       refetchBranch();
@@ -458,6 +499,9 @@ export default function BranchDetailPage() {
   const receiveActive =
     !!branch.whatsapp_invoice_to_store_enabled &&
     !!(branch.whatsapp_invoice_to_store_phone || "").trim();
+  const emailReceiveActive =
+    !!branch.email_invoice_to_store_enabled &&
+    !!(branch.email_invoice_to_store_address || "").trim();
 
   return (
     <div
@@ -576,6 +620,22 @@ export default function BranchDetailPage() {
                       />
                       <span>{t("send_invoice_whatsapp")}</span>
                     </label>
+                    <label className="branch-detail__toggle">
+                      <input
+                        type="checkbox"
+                        checked={form.email_invoice_enabled}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            email_invoice_enabled: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>
+                        {t("auto_email_customer_invoice") ||
+                          "Auto-email invoice PDF to customers with an email address"}
+                      </span>
+                    </label>
                     <button
                       type="button"
                       className="branch-detail__btn branch-detail__btn--primary"
@@ -588,6 +648,7 @@ export default function BranchDetailPage() {
                             data: {
                               whatsapp_invoice_enabled:
                                 form.whatsapp_invoice_enabled,
+                              email_invoice_enabled: form.email_invoice_enabled,
                             },
                           });
                           refetchBranch();
@@ -650,6 +711,11 @@ export default function BranchDetailPage() {
                             !!branch.whatsapp_invoice_to_store_enabled,
                           whatsapp_invoice_to_store_phone:
                             branch.whatsapp_invoice_to_store_phone || "",
+                          email_invoice_enabled: !!branch.email_invoice_enabled,
+                          email_invoice_to_store_enabled:
+                            !!branch.email_invoice_to_store_enabled,
+                          email_invoice_to_store_address:
+                            branch.email_invoice_to_store_address || "",
                         });
                       }
                     }}
@@ -687,9 +753,12 @@ export default function BranchDetailPage() {
             saving={saving}
             setSaving={setSaving}
             receiveActive={receiveActive}
+            emailReceiveActive={emailReceiveActive}
+            emailStatus={emailStatus}
             updateBranchMutation={updateBranchMutation}
             refetchBranch={refetchBranch}
             handleSaveReceive={handleSaveReceive}
+            handleSaveEmailReceive={handleSaveEmailReceive}
             isConnected={isConnected}
             waStatus={waStatus}
             handleDisconnectWa={handleDisconnectWa}

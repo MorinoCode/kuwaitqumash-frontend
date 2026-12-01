@@ -85,3 +85,39 @@ export const useVoidProforma = () => {
     },
   });
 };
+
+export const useSendInvoiceEmail = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: async ({ id, email, save_to_customer = false }) => {
+      const res = await api.post(`/sales/invoices/${id}/send-email`, {
+        email: email || undefined,
+        save_to_customer,
+      });
+      return res.data;
+    },
+    onSuccess: (res) => {
+      if (res?.data?.customer_email_saved) {
+        queryClient.invalidateQueries({ queryKey: ["customers"] });
+        queryClient.invalidateQueries({ queryKey: queryKeys.invoices() });
+      }
+      toast.success(
+        t("invoice_email_sent_success") || "Invoice sent via email successfully",
+      );
+    },
+    onError: (err) => {
+      const code = err.response?.data?.code;
+      const msg =
+        code === "EMAIL_NOT_CONFIGURED"
+          ? t("email_service_not_configured") ||
+            err.response?.data?.message ||
+            "Email service is not configured on the server yet."
+          : err.response?.data?.message ||
+            t("invoice_email_send_failed") ||
+            "Failed to send invoice email";
+      toast.error(msg);
+    },
+  });
+};
