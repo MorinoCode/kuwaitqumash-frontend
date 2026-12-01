@@ -36,6 +36,9 @@ const CustomerDetailsPage = lazy(
   () => import("./pages/customerDetailPage/CustomerDetailPage"),
 );
 const InvoicesPage = lazy(() => import("./pages/invoicesPage/InvoicesPage"));
+const ShiftSummaryPage = lazy(
+  () => import("./pages/shiftSummaryPage/ShiftSummaryPage"),
+);
 const RefundPage = lazy(() => import("./pages/refundPage/RefundPage"));
 const RefundsPage = lazy(() => import("./pages/refundsPage/RefundsPage"));
 const ContactPage = lazy(() => import("./pages/contactPage/ContactPage"));
@@ -216,6 +219,14 @@ function App() {
                     element={
                       <ErrorBoundary>
                         <InvoicesPage />
+                      </ErrorBoundary>
+                    }
+                  />
+                  <Route
+                    path="/shift-summary"
+                    element={
+                      <ErrorBoundary>
+                        <ShiftSummaryPage />
                       </ErrorBoundary>
                     }
                   />

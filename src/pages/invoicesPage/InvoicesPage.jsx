@@ -37,6 +37,7 @@ import {
   CreditCard,
   FileCheck2,
   Ban,
+  ClipboardCheck,
 } from "lucide-react";
 
 const InvoicesPage = () => {
@@ -575,6 +576,15 @@ const InvoicesPage = () => {
             >
               <Download size={18} />
               {t("export") || "Export"}
+            </button>
+            <button
+              type="button"
+              className="invoices-btn invoices-btn--thermal"
+              onClick={() => navigate("/shift-summary")}
+              title={t("shift_summary_title") || "End-of-Shift Summary"}
+            >
+              <ClipboardCheck size={17} />
+              <span>{t("shift_summary_nav") || "Shift Summary"}</span>
             </button>
           </div>
 

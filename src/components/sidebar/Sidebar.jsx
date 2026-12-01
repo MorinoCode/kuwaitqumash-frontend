@@ -9,7 +9,7 @@ import { useBranches } from "../../hooks/useBranches";
 import "./Sidebar.css";
 import {
   Home, LayoutDashboard, Package, ShoppingCart, Layers, Store, ChevronDown,
-  Users, X, Settings, Check, FileText, RotateCcw
+  Users, X, Settings, Check, FileText, RotateCcw, ClipboardCheck
 } from "lucide-react";
 
 const Sidebar = ({ closeSidebar }) => {
@@ -240,6 +240,15 @@ const Sidebar = ({ closeSidebar }) => {
           aria-current={isActive("/refunds") || isActive("/refund") ? 'page' : undefined}
         >
           <RotateCcw size={20} /> <span>{t('refunds') || 'Refunds'}</span>
+        </Link>
+        <Link
+          to="/shift-summary"
+          className={`sidebar__nav-item sidebar__nav-item--${theme} ${isActive("/shift-summary")}`}
+          onClick={closeSidebar}
+          aria-label={t('shift_summary_nav') || 'Shift Summary'}
+          aria-current={isActive("/shift-summary") ? 'page' : undefined}
+        >
+          <ClipboardCheck size={20} /> <span>{t('shift_summary_nav') || 'Shift Summary'}</span>
         </Link>
         <Link
           to="/customers"

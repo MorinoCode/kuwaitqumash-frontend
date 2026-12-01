@@ -319,3 +319,224 @@ export const printThermalReceipt = (invoice, options = {}) => {
 
   return true;
 };
+
+const SHIFT_LABELS = {
+  en: {
+    title: "END-OF-SHIFT Z-REPORT",
+    branch: "Branch",
+    date: "Date",
+    shift: "Shift",
+    preparedBy: "Prepared By",
+    invoices: "Invoices",
+    meters: "Meters Sold",
+    grossSales: "Gross Sales",
+    discounts: "Discounts",
+    netSales: "Net Sales",
+    collected: "Total Collected",
+    refunds: "Refunds",
+    netCollected: "Net Collected",
+    unpaid: "New Unpaid",
+    proforma: "Proforma Quotes",
+    paymentMethods: "PAYMENT METHODS (NET)",
+    cashCheck: "CASH RECONCILIATION",
+    expectedCash: "Expected Cash",
+    countedCash: "Counted Cash",
+    variance: "Difference",
+    itemsSold: "ITEMS SOLD",
+    kwd: "KWD",
+    meterAbbr: "m",
+  },
+  fa: {
+    title: "گزارش پایان شیفت",
+    branch: "شعبه",
+    date: "تاریخ",
+    shift: "بازه شیفت",
+    preparedBy: "تنظیم‌کننده",
+    invoices: "تعداد فاکتور",
+    meters: "متراژ کل",
+    grossSales: "فروش ناخالص",
+    discounts: "تخفیف‌ها",
+    netSales: "فروش خالص",
+    collected: "کل دریافتی",
+    refunds: "مرجوعی‌ها",
+    netCollected: "خالص دریافتی",
+    unpaid: "مانده نسیه امروز",
+    proforma: "پیش‌فاکتورها",
+    paymentMethods: "تفکیک روش‌های پرداخت (خالص)",
+    cashCheck: "تطبیق صندوق نقدی",
+    expectedCash: "نقدی سیستم",
+    countedCash: "نقدی شمارش‌شده",
+    variance: "اختلاف صندوق",
+    itemsSold: "اقلام فروخته‌شده",
+    kwd: "د.ک",
+    meterAbbr: "متر",
+  },
+  ar: {
+    title: "تقرير نهاية الوردية",
+    branch: "الفرع",
+    date: "التاريخ",
+    shift: "فترة الوردية",
+    preparedBy: "أُعد بواسطة",
+    invoices: "عدد الفواتير",
+    meters: "الأمتار المباعة",
+    grossSales: "إجمالي المبيعات",
+    discounts: "الخصومات",
+    netSales: "صافي المبيعات",
+    collected: "إجمالي التحصيل",
+    refunds: "المرتجعات",
+    netCollected: "صافي التحصيل",
+    unpaid: "آجل اليوم",
+    proforma: "عروض الأسعار",
+    paymentMethods: "تفصيل طرق الدفع (الصافي)",
+    cashCheck: "مطابقة الصندوق النقدي",
+    expectedCash: "النقد المتوقع",
+    countedCash: "النقد الفعلي",
+    variance: "الفرق",
+    itemsSold: "الأصناف المباعة",
+    kwd: "د.ك",
+    meterAbbr: "م",
+  },
+};
+
+export const buildShiftSummaryThermalHtml = (summary, options = {}) => {
+  const lang = options.lang === "fa" || options.lang === "en" ? options.lang : "ar";
+  const isRtl = lang === "ar" || lang === "fa";
+  const L = SHIFT_LABELS[lang] || SHIFT_LABELS.ar;
+  const totals = summary?.totals || {};
+  const methods = Array.isArray(summary?.payment_methods) ? summary.payment_methods : [];
+  const items = Array.isArray(summary?.items_sold) ? summary.items_sold : [];
+  const rec = summary?.cash_reconciliation || null;
+
+  const pmRows = methods
+    .map(
+      (pm) => `
+      <div class="row">
+        <span>${escapeHtml(lang === "ar" ? pm.method_ar || pm.method : pm.method)}</span>
+        <span dir="ltr">${formatKwd(pm.net)} ${L.kwd}</span>
+      </div>`,
+    )
+    .join("");
+
+  const itemRows = items
+    .map(
+      (it) => `
+      <div class="item-row">
+        <div class="item-name">${escapeHtml(lang === "ar" ? it.item_name_ar || it.item_name : it.item_name || it.item_name_ar)}</div>
+        <div class="row sub">
+          <span dir="ltr">${formatMeters(it.meters_sold)} ${L.meterAbbr} × ${Number(it.qty_sold || 0)}</span>
+          <span dir="ltr">${formatKwd(it.total_amount)} ${L.kwd}</span>
+        </div>
+      </div>`,
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="${lang}" dir="${isRtl ? "rtl" : "ltr"}">
+<head>
+<meta charset="utf-8" />
+<title>${escapeHtml(L.title)} ${escapeHtml(summary?.date || "")}</title>
+<style>
+  @page { size: 80mm auto; margin: 2mm; }
+  * { box-sizing: border-box; }
+  body {
+    width: 74mm;
+    margin: 0 auto;
+    padding: 4px;
+    font-family: 'Tahoma', 'Arial', sans-serif;
+    font-size: 11px;
+    color: #000;
+    line-height: 1.45;
+  }
+  .center { text-align: center; }
+  .store { font-size: 15px; font-weight: bold; }
+  .title { font-size: 12px; font-weight: bold; margin-top: 2px; }
+  .divider { border-top: 1px dashed #000; margin: 6px 0; }
+  .row { display: flex; justify-content: space-between; gap: 6px; }
+  .grand { font-size: 13px; font-weight: bold; }
+  .section-head { font-weight: bold; margin-bottom: 3px; font-size: 11px; }
+  .item-row { margin-bottom: 4px; }
+  .item-name { font-weight: 600; }
+  .sub { font-size: 10px; }
+</style>
+</head>
+<body>
+  <div class="center store">${escapeHtml(summary?.store_name || "")}</div>
+  <div class="center title">${escapeHtml(L.title)}</div>
+  <div class="divider"></div>
+  <div class="row"><span>${escapeHtml(L.branch)}:</span><span>${escapeHtml(summary?.branch_name || "-")}</span></div>
+  <div class="row"><span>${escapeHtml(L.date)}:</span><span dir="ltr">${escapeHtml(summary?.date || "-")}</span></div>
+  <div class="row"><span>${escapeHtml(L.shift)}:</span><span dir="ltr">${escapeHtml(summary?.start_time || "00:00")} - ${escapeHtml(summary?.end_time || "23:59")}</span></div>
+  <div class="row"><span>${escapeHtml(L.preparedBy)}:</span><span>${escapeHtml(summary?.generated_by || "-")}</span></div>
+  <div class="divider"></div>
+  <div class="row"><span>${escapeHtml(L.invoices)}:</span><span dir="ltr">${Number(totals.invoices_count || 0)}</span></div>
+  <div class="row"><span>${escapeHtml(L.meters)}:</span><span dir="ltr">${formatMeters(totals.total_meters)} ${L.meterAbbr}</span></div>
+  <div class="row"><span>${escapeHtml(L.grossSales)}:</span><span dir="ltr">${formatKwd(totals.gross_sales)} ${L.kwd}</span></div>
+  ${Number(totals.total_discount || 0) > 0 ? `<div class="row"><span>${escapeHtml(L.discounts)}:</span><span dir="ltr">-${formatKwd(totals.total_discount)} ${L.kwd}</span></div>` : ""}
+  <div class="row grand"><span>${escapeHtml(L.netSales)}:</span><span dir="ltr">${formatKwd(totals.net_sales)} ${L.kwd}</span></div>
+  <div class="row"><span>${escapeHtml(L.collected)}:</span><span dir="ltr">${formatKwd(totals.total_collected)} ${L.kwd}</span></div>
+  <div class="row"><span>${escapeHtml(L.refunds)} (${Number(totals.refund_count || 0)}):</span><span dir="ltr">-${formatKwd(totals.total_refunded)} ${L.kwd}</span></div>
+  <div class="row grand"><span>${escapeHtml(L.netCollected)}:</span><span dir="ltr">${formatKwd(totals.net_collected)} ${L.kwd}</span></div>
+  ${Number(totals.outstanding_created_today || 0) > 0 ? `<div class="row"><span>${escapeHtml(L.unpaid)}:</span><span dir="ltr">${formatKwd(totals.outstanding_created_today)} ${L.kwd}</span></div>` : ""}
+  ${Number(totals.proforma_count || 0) > 0 ? `<div class="row"><span>${escapeHtml(L.proforma)}:</span><span dir="ltr">${Number(totals.proforma_count)}</span></div>` : ""}
+  <div class="divider"></div>
+  <div class="section-head">${escapeHtml(L.paymentMethods)}</div>
+  ${pmRows}
+  ${
+    rec
+      ? `<div class="divider"></div>
+         <div class="section-head">${escapeHtml(L.cashCheck)}</div>
+         <div class="row"><span>${escapeHtml(L.expectedCash)}:</span><span dir="ltr">${formatKwd(rec.expected_cash)} ${L.kwd}</span></div>
+         <div class="row"><span>${escapeHtml(L.countedCash)}:</span><span dir="ltr">${formatKwd(rec.counted_cash)} ${L.kwd}</span></div>
+         <div class="row grand"><span>${escapeHtml(L.variance)}:</span><span dir="ltr">${rec.variance > 0 ? "+" : ""}${formatKwd(rec.variance)} ${L.kwd}</span></div>`
+      : ""
+  }
+  ${
+    itemRows
+      ? `<div class="divider"></div>
+         <div class="section-head">${escapeHtml(L.itemsSold)} (${items.length})</div>
+         ${itemRows}`
+      : ""
+  }
+  <div class="divider"></div>
+</body>
+</html>`;
+};
+
+export const printShiftSummaryThermal = (summary, options = {}) => {
+  if (!summary || typeof document === "undefined") return false;
+  const html = buildShiftSummaryThermalHtml(summary, options);
+  const iframe = document.createElement("iframe");
+  iframe.style.position = "fixed";
+  iframe.style.right = "0";
+  iframe.style.bottom = "0";
+  iframe.style.width = "0";
+  iframe.style.height = "0";
+  iframe.style.border = "0";
+  iframe.setAttribute("aria-hidden", "true");
+  document.body.appendChild(iframe);
+
+  const cleanup = () => {
+    setTimeout(() => {
+      if (iframe.parentNode) iframe.parentNode.removeChild(iframe);
+    }, 1000);
+  };
+
+  iframe.onload = () => {
+    try {
+      iframe.contentWindow?.focus();
+      iframe.contentWindow?.print();
+    } finally {
+      cleanup();
+    }
+  };
+
+  const doc = iframe.contentWindow?.document;
+  if (doc) {
+    doc.open();
+    doc.write(html);
+    doc.close();
+  } else {
+    iframe.srcdoc = html;
+  }
+  return true;
+};
