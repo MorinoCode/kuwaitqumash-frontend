@@ -14,6 +14,7 @@ import BranchSelector from "../../components/analytics/BranchSelector";
 import Pagination from "../../components/pagination/Pagination";
 import { OldInvoicesTab, ExportExcelModal } from "./OldInvoicesSection";
 import { printThermalReceipt } from "../../utils/thermalPrint";
+import { exportInvoiceB2BFile } from "../../hooks/useInventoryB2B";
 import "./InvoicesPage.css";
 import {
   FileText,
@@ -44,6 +45,7 @@ const InvoicesPage = () => {
   const [exportStartDate, setExportStartDate] = useState("");
   const [exportEndDate, setExportEndDate] = useState("");
   const [pdfLoadingId, setPdfLoadingId] = useState(null);
+  const [b2bLoadingId, setB2bLoadingId] = useState(null);
   const [thermalLoadingId, setThermalLoadingId] = useState(null);
   const [waLoadingId, setWaLoadingId] = useState(null);
   const [branchWaStatus, setBranchWaStatus] = useState({});
@@ -381,6 +383,24 @@ const InvoicesPage = () => {
     }
   };
 
+  const handleB2BExport = async (invoice) => {
+    try {
+      setB2bLoadingId(invoice.id);
+      await exportInvoiceB2BFile(invoice, "json");
+      toast.success(
+        t("b2b_invoice_export_success") || "B2B transfer file downloaded",
+      );
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          t("b2b_export_failed") ||
+          "Failed to export B2B file",
+      );
+    } finally {
+      setB2bLoadingId(null);
+    }
+  };
+
   const handleThermalPrint = async (invoice) => {
     if (!invoice?.id) return;
     try {
@@ -623,6 +643,20 @@ const InvoicesPage = () => {
                               <Printer size={16} />
                             )}
                             <span>80mm</span>
+                          </button>
+                          <button
+                            type="button"
+                            className="invoices-btn invoices-btn--b2b"
+                            onClick={() => handleB2BExport(inv)}
+                            disabled={b2bLoadingId === inv.id}
+                            title={t("b2b_invoice_export_title") || "Export B2B Transfer File for Buyer"}
+                          >
+                            {b2bLoadingId === inv.id ? (
+                              <Loader size={15} className="spinner" />
+                            ) : (
+                              <Download size={15} />
+                            )}
+                            <span>B2B</span>
                           </button>
 
                           {branchWaStatus[inv.branch_id] && (

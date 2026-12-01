@@ -38,6 +38,8 @@ import {
 } from "../../hooks/useStockTransfers";
 import StockTransferModal from "../../components/inventory/StockTransferModal";
 import StockTransfersPanel from "../../components/inventory/StockTransfersPanel";
+import ImportInventoryModal from "../../components/inventory/ImportInventoryModal";
+import { exportInventoryFile } from "../../hooks/useInventoryB2B";
 import "./InventoryPage.css";
 import {
   Plus,
@@ -49,6 +51,8 @@ import {
   Trash2,
   Edit,
   ArrowRightLeft,
+  Upload,
+  Download,
 } from "lucide-react";
 import BranchSelector from "../../components/analytics/BranchSelector";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -143,6 +147,35 @@ const InventoryPage = () => {
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [itemToEdit, setItemToEdit] = useState(null);
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isExportingB2B, setIsExportingB2B] = useState(false);
+
+  const handleExportInventory = async (format) => {
+    try {
+      setIsExportingB2B(true);
+      await exportInventoryFile({
+        format,
+        branchId:
+          isOwner && selectedBranchIds.length === 1
+            ? selectedBranchIds[0]
+            : !isOwner
+              ? activeBranchId
+              : null,
+        includeCost: false,
+      });
+      toast.success(
+        t("b2b_export_success") || "Inventory export downloaded",
+      );
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          t("b2b_export_failed") ||
+          "Failed to export inventory",
+      );
+    } finally {
+      setIsExportingB2B(false);
+    }
+  };
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [printItem, setPrintItem] = useState(null);
@@ -367,6 +400,24 @@ const InventoryPage = () => {
               <span>{t("transfer_stock") || "Transfer Stock"}</span>
             </button>
           ) : null}
+          <button
+            type="button"
+            className="inventory-btn inventory-btn--secondary"
+            onClick={() => setIsImportModalOpen(true)}
+          >
+            <Upload size={16} />{" "}
+            <span>{t("b2b_import_btn") || "Import B2B"}</span>
+          </button>
+          <button
+            type="button"
+            className="inventory-btn inventory-btn--secondary"
+            disabled={isExportingB2B}
+            onClick={() => handleExportInventory("json")}
+            title={t("b2b_export_json_title") || "Export B2B JSON"}
+          >
+            <Download size={16} />{" "}
+            <span>{t("b2b_export_btn") || "Export"}</span>
+          </button>
           <button
             className="inventory-btn inventory-btn--primary"
             onClick={() => setIsAddModalOpen(true)}
@@ -736,6 +787,19 @@ const InventoryPage = () => {
           handleTabChange("transfers");
         }}
         activeBranchId={activeBranchId}
+      />
+
+      <ImportInventoryModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={() => {
+          handleTabChange("in_stock");
+        }}
+        activeBranchId={
+          isOwner && selectedBranchIds.length === 1
+            ? selectedBranchIds[0]
+            : activeBranchId
+        }
       />
 
       {isPrintModalOpen && printItem && (

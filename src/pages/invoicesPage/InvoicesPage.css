@@ -290,6 +290,14 @@ html[dir="rtl"] .invoices-table { text-align: right; }
     background: #0f8a7e;
     color: #fff;
 }
+.invoices-btn--b2b {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+}
+.invoices-btn--b2b:hover:not(:disabled) {
+    background: #0284c7;
+    color: #fff;
+}
 .invoices-btn--refund {
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;
