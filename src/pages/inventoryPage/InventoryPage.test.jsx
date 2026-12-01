@@ -14,6 +14,14 @@ vi.mock("../../hooks/useInventory", () => ({
   useDeleteInventoryItem: vi.fn(),
 }));
 
+vi.mock("../../hooks/useStockTransfers", () => ({
+  useBranchesDirectory: () => ({ data: [{ id: 1, name: "Main Branch" }] }),
+  useStockTransfers: () => ({ data: { data: [], pagination: { totalItems: 0 } }, isLoading: false }),
+  useCreateStockTransfer: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useReceiveStockTransfer: () => ({ mutate: vi.fn(), isPending: false }),
+  useCancelStockTransfer: () => ({ mutate: vi.fn(), isPending: false }),
+}));
+
 vi.mock("react-to-print", () => ({
   useReactToPrint: () => vi.fn(),
 }));
