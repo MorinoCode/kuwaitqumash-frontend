@@ -7,6 +7,8 @@ import {
   useCreateInventoryItem,
   useUpdateInventoryItem,
 } from "../../hooks/useInventory";
+import { useBranches } from "../../hooks/useBranches";
+import { useAuth } from "../../context/AuthContext";
 import {
   optionValue,
   optionLabel,
@@ -60,6 +62,8 @@ const AddItemModal = ({
 }) => {
   const { theme } = useTheme();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const { data: branches = [] } = useBranches(isOpen);
 
   const createItemMutation = useCreateInventoryItem();
   const updateItemMutation = useUpdateInventoryItem();
@@ -67,6 +71,8 @@ const AddItemModal = ({
   const isEditMode = !!itemToEdit;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(EMPTY_ITEM);
+  const [shareMode, setShareMode] = useState("single");
+  const [sharedBranchIds, setSharedBranchIds] = useState([]);
   // True when editing a roll item that already has partial meters cut (e.g. 117m of 30m rolls)
   const [isPartialRollEdit, setIsPartialRollEdit] = useState(false);
 
@@ -136,9 +142,24 @@ const AddItemModal = ({
         description: itemToEdit.description || "",
         description_ar: itemToEdit.description_ar || "",
       });
+      if (itemToEdit.is_shared_all_branches) {
+        setShareMode("all");
+        setSharedBranchIds([]);
+      } else if (
+        Array.isArray(itemToEdit.shared_branch_ids) &&
+        itemToEdit.shared_branch_ids.length > 0
+      ) {
+        setShareMode("selected");
+        setSharedBranchIds(itemToEdit.shared_branch_ids.map((id) => Number(id)));
+      } else {
+        setShareMode("single");
+        setSharedBranchIds([]);
+      }
     } else {
       setIsPartialRollEdit(false);
       setForm(EMPTY_ITEM);
+      setShareMode("single");
+      setSharedBranchIds([]);
     }
   }, [isOpen, itemToEdit]);
 
@@ -189,6 +210,8 @@ const AddItemModal = ({
       description: form.description || undefined,
       description_ar: form.description_ar || undefined,
       branch_id: activeBranchId || itemToEdit?.branch_id || undefined,
+      is_shared_all_branches: shareMode === "all",
+      shared_branch_ids: shareMode === "selected" ? sharedBranchIds : [],
     };
   };
 
@@ -533,6 +556,80 @@ const AddItemModal = ({
               />
             </div>
           </div>
+
+          {branches.length > 1 ? (
+            <div className="inventory-form__section inventory-share-box">
+              <label className="inventory-form__section-label">
+                {t("branch_availability") || "Branch / Warehouse Availability"}
+              </label>
+              <div className="inventory-share-box__modes">
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "single" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("single")}
+                >
+                  {t("share_mode_single") || "This branch only"}
+                </button>
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "all" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("all")}
+                >
+                  {t("share_mode_all") || "All branches (Shared)"}
+                </button>
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "selected" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("selected")}
+                >
+                  {t("share_mode_selected") || "Selected branches"}
+                </button>
+              </div>
+              {shareMode === "selected" ? (
+                <div className="inventory-share-box__chips">
+                  {branches
+                    .filter(
+                      (b) =>
+                        Number(b.id) !==
+                        Number(
+                          activeBranchId ||
+                            itemToEdit?.branch_id ||
+                            user?.branch_id,
+                        ),
+                    )
+                    .map((b) => {
+                      const active = sharedBranchIds.includes(Number(b.id));
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`inventory-share-box__chip ${
+                            active ? "inventory-share-box__chip--active" : ""
+                          }`}
+                          onClick={() => {
+                            const bid = Number(b.id);
+                            setSharedBranchIds((prev) =>
+                              prev.includes(bid)
+                                ? prev.filter((id) => id !== bid)
+                                : [...prev, bid],
+                            );
+                          }}
+                        >
+                          {b.name}
+                        </button>
+                      );
+                    })}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
 
           <div className="inventory-form__section">
             <label className="inventory-form__section-label">

@@ -1208,5 +1208,11 @@
   "done": "بستن",
   "sku": "کد کالا (SKU)",
   "sku_optional_hint": "تولید خودکار کد استاندارد فروش آنلاین (مثلاً SI-FLO-BLK-4K9M)",
-  "barcode_ean13_hint": "تولید خودکار بارکد استاندارد EAN-13 یا وارد کردن بارکد رسمی"
+  "barcode_ean13_hint": "تولید خودکار بارکد استاندارد EAN-13 یا وارد کردن بارکد رسمی",
+  "branch_availability": "دسترسی شعب / انبار مشترک",
+  "share_mode_single": "فقط همین شعبه",
+  "share_mode_all": "مشترک در همه شعب",
+  "share_mode_selected": "شعب انتخابی",
+  "shared_all_branches_badge": "مشترک (همه شعب)",
+  "shared_some_branches_badge": "مشترک (+{{count}} شعبه)"
 }

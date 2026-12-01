@@ -1209,5 +1209,11 @@
   "done": "تم",
   "sku": "رمز المنتج (SKU)",
   "sku_optional_hint": "توليد تلقائي لرمز التجارة الإلكترونية (مثل SI-FLO-BLK-4K9M)",
-  "barcode_ean13_hint": "توليد تلقائي لباركود EAN-13 القياسي أو إدخال باركود رسمي"
+  "barcode_ean13_hint": "توليد تلقائي لباركود EAN-13 القياسي أو إدخال باركود رسمي",
+  "branch_availability": "توفر الفروع / المستودع المشترك",
+  "share_mode_single": "هذا الفرع فقط",
+  "share_mode_all": "جميع الفروع (مشترك)",
+  "share_mode_selected": "فروع محددة",
+  "shared_all_branches_badge": "مشترك (الكل)",
+  "shared_some_branches_badge": "مشترك (+{{count}})"
 }

@@ -497,6 +497,10 @@ const InventoryPage = () => {
                       onPrint={handlePrintRequest}
                       onEdit={handleEditItem}
                       theme={theme}
+                      canModify={
+                        user?.role === "store_owner" ||
+                        Number(item.branch_id) === Number(user?.branch_id)
+                      }
                     />
                   ))}
                 </tbody>

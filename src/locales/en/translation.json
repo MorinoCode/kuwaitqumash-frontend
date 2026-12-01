@@ -1209,5 +1209,11 @@
   "done": "Done",
   "sku": "SKU Code",
   "sku_optional_hint": "Auto-generated E-Commerce SKU (e.g. SI-FLO-BLK-4K9M)",
-  "barcode_ean13_hint": "Auto-generated GS1 EAN-13, or enter official barcode"
+  "barcode_ean13_hint": "Auto-generated GS1 EAN-13, or enter official barcode",
+  "branch_availability": "Branch / Warehouse Availability",
+  "share_mode_single": "This branch only",
+  "share_mode_all": "All branches (Shared)",
+  "share_mode_selected": "Selected branches",
+  "shared_all_branches_badge": "Shared (All)",
+  "shared_some_branches_badge": "Shared (+{{count}})"
 }

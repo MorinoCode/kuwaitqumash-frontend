@@ -10,6 +10,19 @@ vi.mock("../../hooks/useInventory", () => ({
   useCustomOptions: () => ({ data: [] }),
 }));
 
+vi.mock("../../hooks/useBranches", () => ({
+  useBranches: () => ({
+    data: [
+      { id: 1, name: "Main Branch" },
+      { id: 2, name: "Salmiya Branch" },
+    ],
+  }),
+}));
+
+vi.mock("../../context/AuthContext", () => ({
+  useAuth: () => ({ user: { id: 1, role: "store_owner", branch_id: 1 } }),
+}));
+
 vi.mock("react-toastify", () => ({
   toast: { success: vi.fn(), error: vi.fn() },
 }));
@@ -67,5 +80,18 @@ describe("AddItemModal", () => {
     expect(submit).toBeTruthy();
     fireEvent.submit(container.querySelector("form"));
     expect(container.querySelector(".inventory-modal")).toBeInTheDocument();
+  });
+
+  it("renders branch sharing controls when multiple branches exist", () => {
+    const { container } = setup();
+    const shareBox = container.querySelector(".inventory-share-box");
+    expect(shareBox).toBeInTheDocument();
+    const modeButtons = container.querySelectorAll(".inventory-share-box__mode");
+    expect(modeButtons.length).toBe(3);
+
+    fireEvent.click(modeButtons[2]);
+    const chips = container.querySelectorAll(".inventory-share-box__chip");
+    expect(chips.length).toBe(1);
+    expect(chips[0].textContent).toContain("Salmiya Branch");
   });
 });

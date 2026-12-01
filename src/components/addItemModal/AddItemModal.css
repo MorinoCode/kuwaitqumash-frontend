@@ -48,3 +48,67 @@
 .inventory-form__actions .inventory-btn {
     min-width: 100px;
 }
+
+.inventory-share-box {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    background: rgba(56, 189, 248, 0.06);
+    border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.inventory-share-box__modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.inventory-share-box__mode {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.inventory-share-box__mode:hover {
+    border-color: rgba(45, 212, 191, 0.6);
+}
+
+.inventory-share-box__mode--active {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.inventory-share-box__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    padding-top: 0.25rem;
+}
+
+.inventory-share-box__chip {
+    padding: 0.32rem 0.7rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.inventory-share-box__chip--active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: #38bdf8;
+    color: #38bdf8;
+    font-weight: 600;
+}
