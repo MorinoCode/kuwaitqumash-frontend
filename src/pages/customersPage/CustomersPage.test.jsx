@@ -25,6 +25,8 @@ vi.mock("../../hooks/useCustomers", () => ({
   useCreateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useUpdateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeleteCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useImportCustomers: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  checkCustomerImportDuplicates: vi.fn().mockResolvedValue({}),
 }));
 
 const customers = [

@@ -146,6 +146,104 @@ export const useDeleteCustomerTag = () => {
   });
 };
 
+export const checkCustomerImportDuplicates = async ({ phones, branch_id }) => {
+  const payload = { phones };
+  if (branch_id) payload.branch_id = branch_id;
+  const res = await api.post("/customers/import/check-duplicates", payload);
+  return res.data?.data?.duplicates || {};
+};
+
+const IMPORT_CHUNK_SIZE = 500;
+
+export const useImportCustomers = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: async ({
+      contacts = [],
+      branch_id = null,
+      default_type = "Regular",
+      tag_ids = [],
+      pending_tag = null,
+      tag_existing_duplicates = false,
+      onProgress = null,
+    }) => {
+      const totals = {
+        imported_count: 0,
+        skipped_duplicates: 0,
+        tagged_duplicates: 0,
+        invalid_count: 0,
+      };
+
+      const newTagsPayload = pending_tag?.name?.trim()
+        ? [
+            {
+              name: pending_tag.name.trim().slice(0, 40),
+              color: pending_tag.color || "#0ea5e9",
+            },
+          ]
+        : [];
+
+      const totalChunks = Math.ceil(contacts.length / IMPORT_CHUNK_SIZE);
+      for (let i = 0; i < totalChunks; i += 1) {
+        const chunk = contacts.slice(
+          i * IMPORT_CHUNK_SIZE,
+          (i + 1) * IMPORT_CHUNK_SIZE,
+        );
+        const body = {
+          contacts: chunk.map((c) => ({
+            full_name: c.full_name,
+            phone: c.phone,
+            address: c.address || null,
+            notes: c.notes || null,
+            gender: c.gender || "M",
+            type: c.type || default_type,
+          })),
+          default_type,
+          tag_ids,
+          ...(newTagsPayload.length > 0 ? { new_tags: newTagsPayload } : {}),
+          tag_existing_duplicates,
+          ...(branch_id ? { branch_id } : {}),
+        };
+
+        const res = await api.post("/customers/import", body);
+        const data = res.data?.data || {};
+        totals.imported_count += Number(data.imported_count || 0);
+        totals.skipped_duplicates += Number(data.skipped_duplicates || 0);
+        totals.tagged_duplicates += Number(data.tagged_duplicates || 0);
+        totals.invalid_count += Number(data.invalid_count || 0);
+
+        if (typeof onProgress === "function") {
+          onProgress({
+            completedChunks: i + 1,
+            totalChunks,
+          });
+        }
+      }
+
+      return totals;
+    },
+    onSuccess: (summary) => {
+      queryClient.invalidateQueries({ queryKey: ["customers"] });
+      queryClient.invalidateQueries({ queryKey: ["customer-tags"] });
+      toast.success(
+        t("contacts_imported_successfully", {
+          count: summary.imported_count,
+          defaultValue: `Imported ${summary.imported_count} contacts successfully`,
+        }),
+      );
+    },
+    onError: (error) => {
+      toast.error(
+        error.response?.data?.message ||
+          t("failed_to_import_contacts") ||
+          "Failed to import contacts",
+      );
+    },
+  });
+};
+
 // The customer API only parses JSON: posting multipart left req.body empty and
 // the backend rejected every request with "full_name: Required".
 const toCustomerPayload = (data) => {

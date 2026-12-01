@@ -20,6 +20,7 @@ import {
 import { normalizeToLatinDigits } from "../../utils/normalizeNumbers.js";
 import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
 import ManageTagsModal from "../../components/customers/ManageTagsModal";
+import ImportContactsModal from "../../components/customers/ImportContactsModal";
 import "./CustomersPage.css";
 import {
   Users,
@@ -30,6 +31,7 @@ import {
   X,
   Loader,
   Tag,
+  Upload,
 } from "lucide-react";
 
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -149,6 +151,7 @@ const CustomersPage = () => {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isManageTagsOpen, setIsManageTagsOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState(null);
@@ -412,6 +415,13 @@ const CustomersPage = () => {
           <button
             type="button"
             className="customers-page__btn customers-page__btn--secondary"
+            onClick={() => setIsImportModalOpen(true)}
+          >
+            <Upload size={17} /> {t("import_contacts", "Import Contacts")}
+          </button>
+          <button
+            type="button"
+            className="customers-page__btn customers-page__btn--secondary"
             onClick={() => setIsManageTagsOpen(true)}
           >
             <Tag size={17} /> {t("manage_tags", "Manage Tags")}
@@ -577,6 +587,17 @@ const CustomersPage = () => {
         isUpdating={updateTagMutation.isPending}
         isDeleting={deleteTagMutation.isPending}
         theme={theme}
+      />
+
+      <ImportContactsModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        availableTags={availableTags}
+        onCreateTag={(payload) => createTagMutation.mutateAsync(payload)}
+        isCreatingTag={createTagMutation.isPending}
+        activeBranchId={branchParam || null}
+        theme={theme}
+        onImported={() => refetchCustomers()}
       />
 
       {isFormOpen && (
