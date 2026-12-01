@@ -1,4 +1,8 @@
 import useTenantStore from "../store/tenantStore";
+import {
+  buildArabicInvoiceItemName,
+  toArabicPaymentMethod,
+} from "./inventoryCategories";
 
 const escapeHtml = (value) =>
   String(value ?? "")
@@ -77,11 +81,12 @@ const RECEIPT_LABELS = {
 
 export const buildThermalReceiptHtml = (
   invoice,
-  { lang = "ar", storeName = "" } = {},
+  { storeName = "" } = {},
 ) => {
-  const normalizedLang = String(lang || "ar").slice(0, 2);
-  const labels = RECEIPT_LABELS[normalizedLang] || RECEIPT_LABELS.ar;
-  const isRtl = normalizedLang === "ar" || normalizedLang === "fa";
+  // Kuwait MOCI regulation: customer-facing thermal receipts are always issued in Arabic (RTL)
+  const normalizedLang = "ar";
+  const labels = RECEIPT_LABELS.ar;
+  const isRtl = true;
 
   const effectiveStoreName =
     storeName ||
@@ -94,21 +99,15 @@ export const buildThermalReceiptHtml = (
   const items = Array.isArray(invoice?.items) ? invoice.items : [];
   const payments = Array.isArray(invoice?.payments) ? invoice.payments : [];
   const dateStr = invoice?.createdAt || invoice?.created_at
-    ? new Date(invoice.createdAt || invoice.created_at).toLocaleString(
-        normalizedLang === "ar" ? "ar-KW" : normalizedLang === "fa" ? "fa-IR" : "en-GB",
-      )
-    : new Date().toLocaleString();
+    ? new Date(invoice.createdAt || invoice.created_at).toLocaleString("ar-KW")
+    : new Date().toLocaleString("ar-KW");
 
   let calculatedSubtotal = 0;
 
   const itemRows = items
     .map((item) => {
-      const rawName =
-        normalizedLang === "ar" && item.item_name_ar
-          ? item.item_name_ar
-          : item.item_name || item.fabric_type || `#${item.inventory_item_id || ""}`;
-      const nameWithColor = item.color ? `${rawName} (${item.color})` : rawName;
-      const name = escapeHtml(nameWithColor);
+      const arabicName = buildArabicInvoiceItemName(item);
+      const name = escapeHtml(arabicName);
 
       const metersVal = Number(item.meters_sold ?? item.meters ?? 0);
       const qtyVal = Number(item.quantity_sold ?? item.quantity ?? 1);
@@ -161,7 +160,7 @@ export const buildThermalReceiptHtml = (
   const paymentRows = payments
     .map(
       (p) =>
-        `<div class="row"><span>${escapeHtml(p.method || "Cash")}${p.reference_number ? ` (#${escapeHtml(p.reference_number)})` : ""}</span><span>${formatKwd(p.amount)} ${labels.kwd}</span></div>`,
+        `<div class="row"><span>${escapeHtml(toArabicPaymentMethod(p.method || "Cash"))}${p.reference_number ? ` (#${escapeHtml(p.reference_number)})` : ""}</span><span>${formatKwd(p.amount)} ${labels.kwd}</span></div>`,
     )
     .join("");
 

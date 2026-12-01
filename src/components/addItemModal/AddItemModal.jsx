@@ -13,6 +13,7 @@ import {
   optionValue,
   optionLabel,
   getTotalStockMeters,
+  buildArabicInvoiceItemName,
   COUNTRIES,
   FABRIC_TYPES,
   PATTERNS,
@@ -30,6 +31,7 @@ const round3 = (value) => Math.round((Number(value) || 0) * 1000) / 1000;
 
 const EMPTY_ITEM = {
   item_name: "",
+  item_name_ar: "",
   fabric_type: "",
   composition: "",
   pattern: "",
@@ -125,6 +127,7 @@ const AddItemModal = ({
       setForm({
         ...EMPTY_ITEM,
         item_name: itemToEdit.item_name || "",
+        item_name_ar: itemToEdit.item_name_ar || "",
         fabric_type: itemToEdit.fabric_type || "",
         composition: itemToEdit.composition || "",
         pattern: itemToEdit.pattern || "",
@@ -191,9 +194,18 @@ const AddItemModal = ({
     const isRoll = form.unit === "roll";
     const parsedRollLen = isRoll ? (num(form.roll_length_m) ?? null) : null;
 
+    const suggestedArabicName = buildArabicInvoiceItemName({
+      fabric_type: fabricType,
+      pattern: optionValue(PATTERNS, form.pattern),
+      color: optionValue(COLORS, form.color),
+      item_name: form.item_name || fallbackName,
+    });
+
     return {
       fabric_type: fabricType,
       item_name: (form.item_name || fallbackName || "").trim() || undefined,
+      item_name_ar:
+        (form.item_name_ar || suggestedArabicName || "").trim() || undefined,
       composition: optionValue(COMPOSITIONS, form.composition) || undefined,
       pattern: optionValue(PATTERNS, form.pattern) || undefined,
       color: optionValue(COLORS, form.color) || undefined,
@@ -630,6 +642,28 @@ const AddItemModal = ({
               ) : null}
             </div>
           ) : null}
+
+          <div className="inventory-form__section">
+            <label className="inventory-form__section-label">
+              {t("item_name_ar_label") || "Arabic Name on Invoice (الاسم بالعربية)"}
+            </label>
+            <input
+              className="inventory-form__input"
+              dir="rtl"
+              value={form.item_name_ar}
+              onChange={update("item_name_ar")}
+              placeholder={
+                form.fabric_type
+                  ? buildArabicInvoiceItemName({
+                      fabric_type: optionValue(FABRIC_TYPES, form.fabric_type),
+                      pattern: optionValue(PATTERNS, form.pattern),
+                      color: optionValue(COLORS, form.color),
+                    })
+                  : t("item_name_ar_hint") ||
+                    "Auto-generated in Arabic for Kuwait invoices (e.g. حرير زهري أسود)"
+              }
+            />
+          </div>
 
           <div className="inventory-form__section">
             <label className="inventory-form__section-label">

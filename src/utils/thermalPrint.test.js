@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { buildThermalReceiptHtml } from "./thermalPrint";
 
 describe("thermalPrint", () => {
-  it("builds an 80mm RTL receipt in Persian/Arabic and escapes HTML", () => {
+  it("always builds an 80mm Arabic RTL receipt (Kuwait MOCI compliant) even when UI language is Persian, and escapes HTML", () => {
     const html = buildThermalReceiptHtml(
       {
         invoice_number: "INV-2026-001",
@@ -22,14 +22,18 @@ describe("thermalPrint", () => {
     );
 
     expect(html).toContain("size: 80mm auto");
+    expect(html).toContain('lang="ar"');
     expect(html).toContain('dir="rtl"');
+    expect(html).toContain("فاتورة");
+    expect(html).toContain("إيطالي حرير");
+    expect(html).toContain("كي نت");
     expect(html).toContain("INV-2026-001");
     expect(html).toContain("42.500");
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
     expect(html).not.toContain("<script>alert(1)</script>");
   });
 
-  it("prints InvoiceItem total_price correctly without falling back to 0.000", () => {
+  it("prints InvoiceItem total_price and Arabic fabric/color/payment correctly without falling back to 0.000", () => {
     // Matches database InvoiceItem model structure (total_price, meters, price_per_meter, quantity)
     const html = buildThermalReceiptHtml(
       {
@@ -51,10 +55,11 @@ describe("thermalPrint", () => {
       { lang: "en" },
     );
 
-    expect(html).toContain("Japanese Wool (Navy)");
-    expect(html).toContain("15.00m");
+    expect(html).toContain("ياباني صوف (كحلي)");
+    expect(html).toContain("نقدي");
+    expect(html).toContain("15.00م");
     expect(html).toContain("75.000");
-    expect(html).toContain("@ 5.000 /m");
+    expect(html).toContain("@ 5.000 /م");
     expect(html).not.toContain("0.000");
   });
 

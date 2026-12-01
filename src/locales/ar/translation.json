@@ -1264,5 +1264,7 @@
   "same_branch_transfer_error": "يجب أن يكون الفرع المصدر مختلفاً عن الفرع المستلم",
   "transfer_select_item_error": "اختر قماشاً واحداً على الأقل للنقل",
   "added": "تمت الإضافة",
-  "transfer_direction": "اتجاه التحويل"
+  "transfer_direction": "اتجاه التحويل",
+  "item_name_ar_label": "الاسم بالعربية في الفاتورة",
+  "item_name_ar_hint": "توليد تلقائي بالعربية للفواتير (مثل حرير زهري أسود)"
 }

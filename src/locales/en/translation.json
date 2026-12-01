@@ -1264,5 +1264,7 @@
   "same_branch_transfer_error": "Source and destination branches must be different",
   "transfer_select_item_error": "Select at least one fabric item to transfer",
   "added": "Added",
-  "transfer_direction": "Transfer direction"
+  "transfer_direction": "Transfer direction",
+  "item_name_ar_label": "Arabic Name on Invoice (الاسم بالعربية)",
+  "item_name_ar_hint": "Auto-generated in Arabic for Kuwait invoices (e.g. حرير زهري أسود)"
 }

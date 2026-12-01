@@ -1263,5 +1263,7 @@
   "same_branch_transfer_error": "شعبه مبدأ و مقصد نمی‌توانند یکسان باشند",
   "transfer_select_item_error": "حداقل یک قلم پارچه برای انتقال انتخاب کنید",
   "added": "اضافه شد",
-  "transfer_direction": "مسیر انتقال"
+  "transfer_direction": "مسیر انتقال",
+  "item_name_ar_label": "نام عربی در فاکتور (الاسم بالعربية)",
+  "item_name_ar_hint": "تولید خودکار عربی مطابق قانون کویت (مثلاً حرير زهري أسود)"
 }

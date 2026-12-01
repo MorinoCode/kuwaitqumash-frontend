@@ -239,3 +239,148 @@ export const getRollBreakdown = (item) => {
   );
   return { totalMeters, rollLength, fullRolls, remainderMeters };
 };
+
+const EXTRA_TERMS_AR = {
+  fabric: "قماش",
+  "پارچه": "قماش",
+  italian: "إيطالي",
+  italy: "إيطاليا",
+  "ایتالیایی": "إيطالي",
+  japanese: "ياباني",
+  japan: "اليابان",
+  "ژاپنی": "ياباني",
+  korean: "كوري",
+  korea: "كوريا",
+  turkish: "تركي",
+  indian: "هندي",
+  chinese: "صيني",
+  kuwaiti: "كويتي",
+  royal: "ملكي",
+  luxury: "فاخر",
+  premium: "فاخر",
+  natural: "طبيعي",
+  pure: "طبيعي",
+  classic: "كلاسيكي",
+  soft: "ناعم",
+  wholesale: "جملة",
+  roll: "طاقة",
+  "طاقه": "طاقة",
+  meter: "متر",
+  item: "قماش",
+};
+
+const PAYMENT_AR_MAP = {
+  cash: "نقدي",
+  "نقدی": "نقدي",
+  "k-net": "كي نت",
+  knet: "كي نت",
+  "k net": "كي نت",
+  "کی‌نت": "كي نت",
+  "کی نت": "كي نت",
+  visa: "فيزا",
+  master: "ماستر",
+  "visa/master": "فيزا / ماستر",
+  "visa / master": "فيزا / ماستر",
+  "ویزا/مستر": "فيزا / ماستر",
+  card: "بطاقة",
+  link: "رابط دفع",
+  "payment link": "رابط دفع",
+  "لینک": "رابط دفع",
+  "bank transfer": "تحويل بنكي",
+};
+
+const AR_DICTIONARY = new Map();
+[...FABRIC_TYPES, ...PATTERNS, ...COLORS, ...COUNTRIES].forEach((opt) => {
+  [opt.value, opt.label, opt.labelFa].forEach((k) => {
+    if (k && opt.labelAr) AR_DICTIONARY.set(String(k).trim().toLowerCase(), opt.labelAr);
+  });
+});
+Object.entries(EXTRA_TERMS_AR).forEach(([k, v]) => AR_DICTIONARY.set(k, v));
+
+const AR_MULTI_WORD = [...AR_DICTIONARY.entries()]
+  .filter(([k]) => k.includes(" ") || k.includes("-"))
+  .sort((a, b) => b[0].length - a[0].length);
+
+const HAS_ARABIC_RE = /[\u0600-\u06FF]/;
+const HAS_PERSIAN_ONLY_RE = /[\u067E\u0686\u0698\u06AF\u06A9\u06CC]/;
+const HAS_LATIN_RE = /[A-Za-z]/;
+
+export const toArabicPaymentMethod = (method) => {
+  const raw = String(method ?? "").trim();
+  if (!raw) return "نقدي";
+  const key = raw.toLowerCase().replace(/\s+/g, " ");
+  return PAYMENT_AR_MAP[key] || raw;
+};
+
+export const translatePhraseToArabic = (phrase) => {
+  const raw = String(phrase ?? "").trim();
+  if (!raw) return "";
+  const direct = AR_DICTIONARY.get(raw.toLowerCase().replace(/\s+/g, " "));
+  if (direct) return direct;
+
+  let text = raw;
+  for (const [k, arVal] of AR_MULTI_WORD) {
+    const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(^|[\\s/,-])${escaped}(?=$|[\\s/,-])`, "gi");
+    text = text.replace(re, `$1${arVal}`);
+  }
+
+  const translated = text
+    .split(/(\s+|[/(),-]+)/)
+    .map((tok) => {
+      const clean = tok.trim().toLowerCase();
+      if (!clean) return tok;
+      return AR_DICTIONARY.get(clean) || tok;
+    })
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  return translated;
+};
+
+export const buildArabicInvoiceItemName = (item = {}) => {
+  const explicit = String(item.item_name_ar ?? "").trim();
+  let base = "";
+
+  if (explicit && HAS_ARABIC_RE.test(explicit)) {
+    base = explicit;
+  } else {
+    const rawName = String(item.item_name ?? "").trim();
+    if (
+      rawName &&
+      HAS_ARABIC_RE.test(rawName) &&
+      !HAS_LATIN_RE.test(rawName) &&
+      !HAS_PERSIAN_ONLY_RE.test(rawName)
+    ) {
+      base = rawName;
+    } else if (rawName) {
+      const translated = translatePhraseToArabic(rawName);
+      if (translated && HAS_ARABIC_RE.test(translated)) {
+        base = translated;
+      }
+    }
+  }
+
+  if (!base) {
+    const parts = [
+      item.fabric_type ? localizedOption(FABRIC_TYPES, item.fabric_type, "ar") : "",
+      item.pattern ? localizedOption(PATTERNS, item.pattern, "ar") : "",
+      item.color ? localizedOption(COLORS, item.color, "ar") : "",
+    ]
+      .map((p) => translatePhraseToArabic(p))
+      .filter(Boolean);
+    base = parts.length > 0 ? `قماش ${parts.join(" ")}` : "قماش";
+  }
+
+  if (item.color) {
+    const colorAr = translatePhraseToArabic(
+      localizedOption(COLORS, item.color, "ar"),
+    );
+    if (colorAr && !base.includes(colorAr)) {
+      return `${base} (${colorAr})`;
+    }
+  }
+
+  return base;
+};
