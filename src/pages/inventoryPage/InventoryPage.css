@@ -70,6 +70,18 @@ html[dir="rtl"] .inventory-page__subtitle {
     flex-wrap: wrap;
 }
 
+.inventory-page__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+
+.inventory-page__actions .inventory-btn {
+    padding: 0.625rem 1.05rem;
+    white-space: nowrap;
+}
+
 .inventory-branch-filter {
     margin-top: 0.5rem;
 }
@@ -188,7 +200,13 @@ html[dir="rtl"] .inventory-page__subtitle {
 .inventory-btn--secondary {
     background-color: rgba(128, 128, 128, 0.1);
     color: inherit;
-    border: 1px solid rgba(128, 128, 128, 0.2);
+    border: 1px solid rgba(128, 128, 128, 0.22);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.inventory-btn--secondary:hover:not(:disabled) {
+    background-color: rgba(128, 128, 128, 0.18);
+    border-color: rgba(45, 212, 191, 0.45);
 }
 
 .inventory-btn--submit {

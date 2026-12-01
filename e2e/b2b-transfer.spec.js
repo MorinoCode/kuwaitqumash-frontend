@@ -172,9 +172,19 @@ test.describe("B2B Cross-Store Export & Import E2E (Item 4.3)", () => {
 
     const importBtn = buyerPage
       .locator(".inventory-page__actions button")
-      .filter({ hasText: /ورود فایل B2B|Import B2B|استيراد B2B/i })
+      .filter({ hasText: /ورود فایل|Import File|استيراد ملف/i })
       .first();
     await expect(importBtn).toBeVisible({ timeout: 10_000 });
+
+    // Verify all action buttons in header are laid out horizontally on the same row (not stacked vertically)
+    const actionBoxes = await buyerPage
+      .locator(".inventory-page__actions button")
+      .evaluateAll((els) => els.map((el) => el.getBoundingClientRect().y));
+    expect(actionBoxes.length).toBeGreaterThanOrEqual(3);
+    for (let i = 1; i < actionBoxes.length; i += 1) {
+      expect(Math.abs(actionBoxes[i] - actionBoxes[0])).toBeLessThan(6);
+    }
+
     await importBtn.click();
 
     const modal = buyerPage.locator(".b2b-import-modal");

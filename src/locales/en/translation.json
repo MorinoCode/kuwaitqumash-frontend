@@ -1240,8 +1240,9 @@
   "transfer_received_success": "Stock transfer received into branch inventory",
   "transfer_cancelled_success": "Transfer cancelled and stock restored",
   "transfer_notes_placeholder": "Optional transfer note (e.g. driver, urgent order)...",
-  "b2b_import_btn": "Import B2B",
+  "b2b_import_btn": "Import File",
   "b2b_export_btn": "Export",
+  "b2b_invoice_btn": "B2B File",
   "b2b_export_json_title": "Export Inventory (B2B JSON)",
   "b2b_export_success": "Inventory transfer file downloaded",
   "b2b_export_failed": "Failed to export transfer file",
@@ -1258,5 +1259,10 @@
   "b2b_import_success": "Imported {{created}} new & merged {{merged}} fabric item(s)",
   "b2b_import_failed": "Failed to import inventory file",
   "b2b_no_valid_items": "No valid fabric items with positive meters found in file.",
-  "b2b_select_one_row": "Select at least one fabric row to import."
+  "b2b_select_one_row": "Select at least one fabric row to import.",
+  "select_source_dest_branch": "Please select source and destination branches",
+  "same_branch_transfer_error": "Source and destination branches must be different",
+  "transfer_select_item_error": "Select at least one fabric item to transfer",
+  "added": "Added",
+  "transfer_direction": "Transfer direction"
 }

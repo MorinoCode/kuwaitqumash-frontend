@@ -656,7 +656,7 @@ const InvoicesPage = () => {
                             ) : (
                               <Download size={15} />
                             )}
-                            <span>B2B</span>
+                            <span>{t("b2b_invoice_btn") || "B2B File"}</span>
                           </button>
 
                           {branchWaStatus[inv.branch_id] && (
