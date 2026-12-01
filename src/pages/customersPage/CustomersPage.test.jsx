@@ -18,11 +18,34 @@ vi.mock("../../hooks/useCustomers", () => ({
   useCreateCustomer: vi.fn(),
   useUpdateCustomer: vi.fn(),
   useDeleteCustomer: vi.fn(),
+  useCustomerTags: () => ({
+    data: [{ id: 10, name: "خیاط", color: "#10b981", customer_count: 1 }],
+    isLoading: false,
+  }),
+  useCreateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useUpdateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useDeleteCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 const customers = [
-  { id: 1, full_name: "Sara Ali", phone: "9651111", type: "VIP", address: "Kuwait City", gender: "F" },
-  { id: 2, full_name: "Ali Omar", phone: "9652222", type: "Regular", address: "", gender: "M" },
+  {
+    id: 1,
+    full_name: "Sara Ali",
+    phone: "9651111",
+    type: "VIP",
+    address: "Kuwait City",
+    gender: "F",
+    tags: [{ id: 10, name: "خیاط", color: "#10b981" }],
+  },
+  {
+    id: 2,
+    full_name: "Ali Omar",
+    phone: "9652222",
+    type: "Regular",
+    address: "",
+    gender: "M",
+    tags: [],
+  },
 ];
 
 beforeEach(() => {

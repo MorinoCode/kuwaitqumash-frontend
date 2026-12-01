@@ -625,3 +625,137 @@ html[dir="rtl"] .customers-table {
     font-size: 1.25rem;
   }
 }
+
+.customers-page__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.customers-page__controls {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.customers-page__controls-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.customers-filter-select {
+  padding: 0.82rem 1rem;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  outline: none;
+  border: 1px solid transparent;
+  min-width: 170px;
+}
+
+.customers-page--dark .customers-filter-select {
+  background-color: var(--surface-dark);
+  border-color: var(--border-dark);
+  color: var(--text-dark);
+}
+
+.customers-page--light .customers-filter-select {
+  background-color: var(--surface-light);
+  border-color: var(--border-light);
+  color: var(--text-light);
+}
+
+.customers-tag-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.customers-tag-filter-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+
+.customers-tag-filter-bar__chips {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.customers-tag-filter-bar__clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.customers-table__cell--tags {
+  white-space: normal;
+  max-width: 240px;
+}
+
+.customers-table__no-tags {
+  opacity: 0.45;
+}
+
+.manage-tags-modal {
+  max-width: 500px;
+}
+
+.manage-tags-modal__create {
+  margin-bottom: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.manage-tags-modal__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.manage-tags-modal__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+.manage-tags-modal__info {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.manage-tags-modal__count {
+  font-size: 0.78rem;
+  opacity: 0.65;
+}
+
+.manage-tags-modal__edit-box {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}

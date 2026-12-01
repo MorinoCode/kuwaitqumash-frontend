@@ -10,6 +10,7 @@ import {
   useBranches,
   useUpdateBranch,
 } from "../../hooks/useBranches";
+import { useCustomerTags } from "../../hooks/useCustomers";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../config/queryClient";
 import useTenantStore from "../../store/tenantStore";
@@ -74,10 +75,51 @@ export default function BranchDetailPage() {
 
   const [bulkSegment, setBulkSegment] = useState("all");
   const [bulkBranchId, setBulkBranchId] = useState(id || "");
+  const [bulkTagIds, setBulkTagIds] = useState([]);
+  const [bulkPreview, setBulkPreview] = useState(null);
+  const [bulkPreviewLoading, setBulkPreviewLoading] = useState(false);
   const [bulkMessage, setBulkMessage] = useState("");
   const [bulkSending, setBulkSending] = useState(false);
 
   const isOwner = user?.role === "store_owner";
+  const { data: customerTags = [] } = useCustomerTags(
+    isOwner ? bulkBranchId || null : null,
+  );
+
+  useEffect(() => {
+    if (!isOwner || activeTab !== TAB_BULK) return;
+    if (bulkSegment === "by_tags" && bulkTagIds.length === 0) {
+      setBulkPreview({ total_matched: 0, reachable_count: 0 });
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        setBulkPreviewLoading(true);
+        const params = new URLSearchParams({ segment: bulkSegment });
+        if (bulkBranchId) params.set("branch_id", String(bulkBranchId));
+        if (bulkTagIds.length > 0) params.set("tag_ids", bulkTagIds.join(","));
+        const res = await api.get(`/whatsapp/bulk/preview?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!cancelled) {
+          setBulkPreview(res.data?.data || { total_matched: 0, reachable_count: 0 });
+        }
+      } catch {
+        if (!cancelled) setBulkPreview(null);
+      } finally {
+        if (!cancelled) setBulkPreviewLoading(false);
+      }
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOwner, activeTab, bulkSegment, bulkBranchId, bulkTagIds]);
   const isManager = user?.role === "branch_manager";
   const ownBranch =
     user?.branch_id != null && String(user.branch_id) === String(id);
@@ -364,6 +406,12 @@ export default function BranchDetailPage() {
       toast.error(t("message_required") || "Message is required");
       return;
     }
+    if (bulkSegment === "by_tags" && bulkTagIds.length === 0) {
+      toast.error(
+        t("select_at_least_one_tag") || "Please select at least one tag",
+      );
+      return;
+    }
     setBulkSending(true);
     try {
       const payload = {
@@ -374,6 +422,9 @@ export default function BranchDetailPage() {
       const branchIdToUse = bulkBranchId ? parseInt(bulkBranchId, 10) : null;
       if (branchIdToUse && Number.isFinite(branchIdToUse)) {
         payload.branch_id = branchIdToUse;
+      }
+      if (bulkTagIds.length > 0) {
+        payload.tag_ids = bulkTagIds;
       }
       const res = await api.post("/whatsapp/bulk", payload);
       toast.success(
@@ -650,6 +701,12 @@ export default function BranchDetailPage() {
             setBulkSegment={setBulkSegment}
             bulkBranchId={bulkBranchId}
             setBulkBranchId={setBulkBranchId}
+            bulkTagIds={bulkTagIds}
+            setBulkTagIds={setBulkTagIds}
+            customerTags={customerTags}
+            bulkPreview={bulkPreview}
+            bulkPreviewLoading={bulkPreviewLoading}
+            theme={theme}
             branches={branches}
             bulkMessage={bulkMessage}
             setBulkMessage={setBulkMessage}

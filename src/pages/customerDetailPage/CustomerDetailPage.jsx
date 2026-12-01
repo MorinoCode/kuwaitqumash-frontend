@@ -10,7 +10,10 @@ import {
   useCustomer,
   useUpdateCustomer,
   useDeleteCustomer,
+  useCustomerTags,
+  useCreateCustomerTag,
 } from "../../hooks/useCustomers";
+import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
 import "./CustomerDetailPage.css";
 import {
   User,
@@ -35,6 +38,7 @@ const emptyForm = {
   address: "",
   type: "Regular",
   notes: "",
+  tag_ids: [],
 };
 
 const CustomerDetailsPage = () => {
@@ -49,6 +53,8 @@ const CustomerDetailsPage = () => {
   const { data: customerData, isLoading: loading, refetch } = useCustomer(id);
   const updateCustomerMutation = useUpdateCustomer();
   const deleteCustomerMutation = useDeleteCustomer();
+  const { data: availableTags = [] } = useCustomerTags();
+  const createTagMutation = useCreateCustomerTag();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [pdfLoadingId, setPdfLoadingId] = useState(null);
@@ -99,6 +105,10 @@ const CustomerDetailsPage = () => {
         address: data.customer.address || "",
         type: data.customer.type || "Regular",
         notes: data.customer.notes || "",
+        tag_ids: Array.isArray(data.customer.tags)
+          ? data.customer.tags.map((tag) => Number(tag.id))
+          : [],
+        pending_tag: null,
       });
     }
   }, [data]);
@@ -129,6 +139,8 @@ const CustomerDetailsPage = () => {
       type: formData.type || "Regular",
       address: formData.address ? formData.address.trim().substring(0, 500) : "",
       notes: formData.notes ? formData.notes.trim().substring(0, 2000) : "",
+      tag_ids: Array.isArray(formData.tag_ids) ? formData.tag_ids : [],
+      pending_tag: formData.pending_tag || null,
     };
 
     if (activeBranchId) payload.branch_id = activeBranchId;
@@ -247,6 +259,31 @@ const CustomerDetailsPage = () => {
           >
             {customer.type}
           </span>
+          {Array.isArray(customer.tags) && customer.tags.length > 0 ? (
+            <div className="customer-tag-badges">
+              {customer.tags.map((tag) => {
+                const safeColor = /^#[0-9A-Fa-f]{6}$/.test(tag.color || "")
+                  ? tag.color
+                  : "#0ea5e9";
+                return (
+                  <span
+                    key={tag.id}
+                    className="customer-tag-badge"
+                    style={{
+                      borderColor: `${safeColor}66`,
+                      backgroundColor: `${safeColor}20`,
+                    }}
+                  >
+                    <span
+                      className="customer-tag-badge__dot"
+                      style={{ backgroundColor: safeColor }}
+                    />
+                    {tag.name}
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
         <div className="customer-details__actions">
           <button
@@ -565,6 +602,22 @@ const CustomerDetailsPage = () => {
                   {t("wholesaler_customer", "Wholesaler")}
                 </option>
               </select>
+
+              <CustomerTagPicker
+                tags={availableTags}
+                selectedTagIds={formData.tag_ids || []}
+                onChange={(nextTagIds) =>
+                  setFormData((prev) => ({ ...prev, tag_ids: nextTagIds }))
+                }
+                onPendingTagChange={(pending) =>
+                  setFormData((prev) => ({ ...prev, pending_tag: pending }))
+                }
+                onCreateTag={(tagPayload) =>
+                  createTagMutation.mutateAsync(tagPayload)
+                }
+                isCreating={createTagMutation.isPending}
+                theme={theme}
+              />
 
               <textarea
                 className="customers-form__input customers-form__input--textarea"

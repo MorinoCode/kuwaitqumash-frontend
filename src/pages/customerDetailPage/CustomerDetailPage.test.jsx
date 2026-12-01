@@ -35,6 +35,8 @@ vi.mock("../../hooks/useCustomers", () => ({
   useCustomer: () => stableResult,
   useUpdateCustomer: () => ({ mutateAsync: vi.fn(), isPending: false }),
   useDeleteCustomer: () => ({ mutateAsync: vi.fn(), isPending: false }),
+  useCustomerTags: () => ({ data: [], isLoading: false }),
+  useCreateCustomerTag: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 const setup = () =>

@@ -1,5 +1,6 @@
 import React from "react";
-import { Save, Send, Loader2, QrCode } from "lucide-react";
+import { Save, Send, Loader2, QrCode, Users } from "lucide-react";
+import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
 
 const BranchWhatsAppTabs = ({
   t,
@@ -27,6 +28,12 @@ const BranchWhatsAppTabs = ({
   setBulkSegment,
   bulkBranchId,
   setBulkBranchId,
+  bulkTagIds = [],
+  setBulkTagIds,
+  customerTags = [],
+  bulkPreview = null,
+  bulkPreviewLoading = false,
+  theme = "dark",
   branches,
   bulkMessage,
   setBulkMessage,
@@ -285,6 +292,9 @@ const BranchWhatsAppTabs = ({
                 <option value="vip_only">
                   {t("vip_only") || "VIP customers only"}
                 </option>
+                <option value="by_tags">
+                  {t("by_customer_tags") || "By customer tags"}
+                </option>
               </select>
             </div>
             <div className="branch-detail__bulk-field">
@@ -311,6 +321,45 @@ const BranchWhatsAppTabs = ({
               </p>
             </div>
           </div>
+
+          {setBulkTagIds ? (
+            <div className="branch-detail__bulk-field">
+              <CustomerTagPicker
+                tags={customerTags}
+                selectedTagIds={bulkTagIds}
+                onChange={setBulkTagIds}
+                theme={theme}
+                showCounts
+                maxTags={20}
+                label={
+                  bulkSegment === "by_tags"
+                    ? t("select_target_tags_required") ||
+                      "Target Customer Tags (required)"
+                    : t("filter_by_tags_optional") ||
+                      "Filter by Customer Tags (optional)"
+                }
+              />
+              {bulkSegment === "by_tags" && customerTags.length === 0 ? (
+                <p className="branch-detail__hint branch-detail__hint--warn">
+                  {t("create_tags_in_customers_hint") ||
+                    "Create customer tags in the Customers page first to target them here."}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="branch-detail__bulk-preview">
+            <Users size={15} />
+            {bulkPreviewLoading ? (
+              <span>{t("calculating_recipients") || "Calculating recipients..."}</span>
+            ) : bulkPreview ? (
+              <span>
+                {t("matching_recipients_label") || "Matching recipients"}:{" "}
+                <strong>{bulkPreview.reachable_count}</strong>
+              </span>
+            ) : null}
+          </div>
+
           <div className="branch-detail__bulk-field">
             <label>{t("message")}</label>
             <textarea
@@ -333,7 +382,11 @@ const BranchWhatsAppTabs = ({
               <button
                 type="submit"
                 className="branch-detail__btn branch-detail__btn--primary"
-                disabled={bulkSending || !isConnected}
+                disabled={
+                  bulkSending ||
+                  !isConnected ||
+                  (bulkSegment === "by_tags" && bulkTagIds.length === 0)
+                }
               >
                 {bulkSending ? (
                   <Loader2 size={16} className="spin" />

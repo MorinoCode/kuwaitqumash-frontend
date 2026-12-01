@@ -12,10 +12,25 @@ import {
   useCreateCustomer,
   useUpdateCustomer,
   useDeleteCustomer,
+  useCustomerTags,
+  useCreateCustomerTag,
+  useUpdateCustomerTag,
+  useDeleteCustomerTag,
 } from "../../hooks/useCustomers";
 import { normalizeToLatinDigits } from "../../utils/normalizeNumbers.js";
+import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
+import ManageTagsModal from "../../components/customers/ManageTagsModal";
 import "./CustomersPage.css";
-import { Users, Search, Plus, Edit, Trash2, X, Loader } from "lucide-react";
+import {
+  Users,
+  Search,
+  Plus,
+  Edit,
+  Trash2,
+  X,
+  Loader,
+  Tag,
+} from "lucide-react";
 
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
 
@@ -26,55 +41,97 @@ const emptyForm = {
   address: "",
   type: "Regular",
   notes: "",
+  tag_ids: [],
+  pending_tag: null,
 };
 
-const CustomerRow = React.memo(({ customer, onRowClick, onEdit, onDelete, t }) => (
-  <tr onClick={onRowClick} className="customers-table__row">
-    <td
-      className="customers-table__cell customers-table__cell--name"
-      data-label={t("name")}
-    >
-      {customer.full_name}
-    </td>
-    <td className="customers-table__cell" data-label={t("phone")}>
-      {customer.phone}
-    </td>
-    <td className="customers-table__cell" data-label={t("gender")}>
-      {customer.gender === "F" ? t("female") : t("male")}
-    </td>
-    <td className="customers-table__cell" data-label={t("address")}>
-      {customer.address || "-"}
-    </td>
-    <td className="customers-table__cell" data-label={t("type")}>
-      <span
-        className={`customers-badge customers-badge--${customer.type.toLowerCase()}`}
+const CustomerRow = React.memo(({ customer, onRowClick, onEdit, onDelete, t }) => {
+  const tags = Array.isArray(customer.tags) ? customer.tags : [];
+  const visibleTags = tags.slice(0, 3);
+  const extraCount = tags.length - visibleTags.length;
+
+  return (
+    <tr onClick={onRowClick} className="customers-table__row">
+      <td
+        className="customers-table__cell customers-table__cell--name"
+        data-label={t("name")}
       >
-        {customer.type}
-      </span>
-    </td>
-    <td
-      className="customers-table__cell customers-table__cell--actions"
-      data-label={t("actions")}
-    >
-      <div className="customers-table__actions-group">
-        <button
-          className="customers-action-btn"
-          title={t("edit")}
-          onClick={onEdit}
+        {customer.full_name}
+      </td>
+      <td className="customers-table__cell" data-label={t("phone")}>
+        {customer.phone}
+      </td>
+      <td className="customers-table__cell" data-label={t("gender")}>
+        {customer.gender === "F" ? t("female") : t("male")}
+      </td>
+      <td className="customers-table__cell" data-label={t("address")}>
+        {customer.address || "-"}
+      </td>
+      <td className="customers-table__cell" data-label={t("type")}>
+        <span
+          className={`customers-badge customers-badge--${customer.type.toLowerCase()}`}
         >
-          <Edit size={16} />
-        </button>
-        <button
-          className="customers-action-btn customers-action-btn--delete"
-          title={t("delete")}
-          onClick={onDelete}
-        >
-          <Trash2 size={16} />
-        </button>
-      </div>
-    </td>
-  </tr>
-));
+          {customer.type}
+        </span>
+      </td>
+      <td className="customers-table__cell customers-table__cell--tags" data-label={t("customer_tags", "Tags")}>
+        {visibleTags.length > 0 ? (
+          <div className="customer-tag-badges">
+            {visibleTags.map((tag) => {
+              const safeColor = /^#[0-9A-Fa-f]{6}$/.test(tag.color || "")
+                ? tag.color
+                : "#0ea5e9";
+              return (
+                <span
+                  key={tag.id}
+                  className="customer-tag-badge"
+                  style={{
+                    borderColor: `${safeColor}66`,
+                    backgroundColor: `${safeColor}20`,
+                  }}
+                >
+                  <span
+                    className="customer-tag-badge__dot"
+                    style={{ backgroundColor: safeColor }}
+                  />
+                  {tag.name}
+                </span>
+              );
+            })}
+            {extraCount > 0 ? (
+              <span className="customer-tag-badge customer-tag-badge--more">
+                +{extraCount}
+              </span>
+            ) : null}
+          </div>
+        ) : (
+          <span className="customers-table__no-tags">-</span>
+        )}
+      </td>
+      <td
+        className="customers-table__cell customers-table__cell--actions"
+        data-label={t("actions")}
+      >
+        <div className="customers-table__actions-group">
+          <button
+            className="customers-action-btn"
+            title={t("edit")}
+            onClick={onEdit}
+          >
+            <Edit size={16} />
+          </button>
+          <button
+            className="customers-action-btn customers-action-btn--delete"
+            title={t("delete")}
+            onClick={onDelete}
+          >
+            <Trash2 size={16} />
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+});
 
 CustomerRow.displayName = "CustomerRow";
 
@@ -86,9 +143,12 @@ const CustomersPage = () => {
 
   const [searchTerm, setSearchTerm] = useState("");
   const debouncedSearchTerm = useDebouncedValue(searchTerm, 300);
+  const [selectedType, setSelectedType] = useState("");
+  const [selectedFilterTagIds, setSelectedFilterTagIds] = useState([]);
   const [currentPage, setCurrentPage] = useState(1);
 
   const [isFormOpen, setIsFormOpen] = useState(false);
+  const [isManageTagsOpen, setIsManageTagsOpen] = useState(false);
   const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [isConfirmModalOpen, setIsConfirmModalOpen] = useState(false);
   const [customerToDelete, setCustomerToDelete] = useState(null);
@@ -105,12 +165,14 @@ const CustomersPage = () => {
     setCurrentPage(1);
   }
 
+  const branchParam =
+    user?.role === "store_owner" && activeBranchId ? activeBranchId : undefined;
+
   const customerFilters = {
     search: debouncedSearchTerm.trim() || undefined,
-    branch_id:
-      user?.role === "store_owner" && activeBranchId
-        ? activeBranchId
-        : undefined,
+    branch_id: branchParam,
+    type: selectedType || undefined,
+    tag_ids: selectedFilterTagIds.length > 0 ? selectedFilterTagIds : undefined,
     page: currentPage,
     limit: 20,
   };
@@ -120,7 +182,10 @@ const CustomersPage = () => {
     isLoading: customersLoading,
     refetch: refetchCustomers,
   } = useCustomers(customerFilters);
-  const customers = useMemo(() => customersData?.data || [], [customersData?.data]);
+  const customers = useMemo(
+    () => customersData?.data || [],
+    [customersData?.data],
+  );
   const loading = customersLoading;
   const pagination = customersData?.pagination || {
     currentPage,
@@ -131,12 +196,22 @@ const CustomersPage = () => {
     hasPrevPage: false,
   };
 
+  const { data: availableTags = [] } = useCustomerTags(branchParam || null);
+  const createTagMutation = useCreateCustomerTag();
+  const updateTagMutation = useUpdateCustomerTag();
+  const deleteTagMutation = useDeleteCustomerTag();
+
   const createCustomerMutation = useCreateCustomer();
   const updateCustomerMutation = useUpdateCustomer();
   const deleteCustomerMutation = useDeleteCustomer();
 
   const isSaving =
     createCustomerMutation.isPending || updateCustomerMutation.isPending;
+
+  const selectedFilterTagSet = useMemo(
+    () => new Set(selectedFilterTagIds.map((id) => Number(id))),
+    [selectedFilterTagIds],
+  );
 
   const handlePageChange = (newPage) => {
     setCurrentPage(newPage);
@@ -145,6 +220,19 @@ const CustomersPage = () => {
 
   const handleSearchChange = (e) => {
     setSearchTerm(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleTypeFilterChange = (e) => {
+    setSelectedType(e.target.value);
+    setCurrentPage(1);
+  };
+
+  const toggleFilterTag = (tagId) => {
+    const numId = Number(tagId);
+    setSelectedFilterTagIds((prev) =>
+      prev.includes(numId) ? prev.filter((id) => id !== numId) : [...prev, numId],
+    );
     setCurrentPage(1);
   };
 
@@ -176,6 +264,8 @@ const CustomersPage = () => {
       type: formData.type || "Regular",
       address: formData.address ? formData.address.trim().substring(0, 500) : "",
       notes: formData.notes ? formData.notes.trim().substring(0, 2000) : "",
+      tag_ids: Array.isArray(formData.tag_ids) ? formData.tag_ids : [],
+      pending_tag: formData.pending_tag || null,
     };
 
     if (activeBranchId) data.branch_id = activeBranchId;
@@ -226,6 +316,10 @@ const CustomersPage = () => {
       address: customer.address || "",
       type: customer.type || "Regular",
       notes: customer.notes || "",
+      tag_ids: Array.isArray(customer.tags)
+        ? customer.tags.map((tag) => Number(tag.id))
+        : [],
+      pending_tag: null,
     });
     setIsFormOpen(true);
   };
@@ -277,6 +371,20 @@ const CustomersPage = () => {
         </option>
       </select>
 
+      <CustomerTagPicker
+        tags={availableTags}
+        selectedTagIds={formData.tag_ids || []}
+        onChange={(nextTagIds) =>
+          setFormData((prev) => ({ ...prev, tag_ids: nextTagIds }))
+        }
+        onPendingTagChange={(pending) =>
+          setFormData((prev) => ({ ...prev, pending_tag: pending }))
+        }
+        onCreateTag={(tagPayload) => createTagMutation.mutateAsync(tagPayload)}
+        isCreating={createTagMutation.isPending}
+        theme={theme}
+      />
+
       <textarea
         className="customers-form__input customers-form__input--textarea"
         placeholder={t("notes")}
@@ -302,6 +410,13 @@ const CustomersPage = () => {
         </div>
         <div className="customers-page__actions">
           <button
+            type="button"
+            className="customers-page__btn customers-page__btn--secondary"
+            onClick={() => setIsManageTagsOpen(true)}
+          >
+            <Tag size={17} /> {t("manage_tags", "Manage Tags")}
+          </button>
+          <button
             className="customers-page__btn customers-page__btn--primary"
             onClick={() => {
               setSelectedCustomer(null);
@@ -315,15 +430,87 @@ const CustomersPage = () => {
       </header>
 
       <div className="customers-page__controls">
-        <div className="customers-search">
-          <Search size={18} className="customers-search__icon" />
-          <input
-            className="customers-search__input"
-            placeholder={t("search_customer_placeholder")}
-            value={searchTerm}
-            onChange={handleSearchChange}
-          />
+        <div className="customers-page__controls-row">
+          <div className="customers-search">
+            <Search size={18} className="customers-search__icon" />
+            <input
+              className="customers-search__input"
+              placeholder={t("search_customer_placeholder")}
+              value={searchTerm}
+              onChange={handleSearchChange}
+            />
+          </div>
+          <select
+            className="customers-filter-select"
+            value={selectedType}
+            onChange={handleTypeFilterChange}
+            aria-label={t("filter_by_type", "Filter by customer type")}
+          >
+            <option value="">{t("all_types", "All Types")}</option>
+            <option value="Regular">{t("regular_customer", "Regular")}</option>
+            <option value="VIP">VIP</option>
+            <option value="Wholesaler">
+              {t("wholesaler_customer", "Wholesaler")}
+            </option>
+          </select>
         </div>
+
+        {availableTags.length > 0 ? (
+          <div className="customers-tag-filter-bar">
+            <span className="customers-tag-filter-bar__label">
+              <Tag size={14} /> {t("filter_by_tags", "Filter by tags")}:
+            </span>
+            <div className="customers-tag-filter-bar__chips">
+              {availableTags.map((tag) => {
+                const active = selectedFilterTagSet.has(Number(tag.id));
+                const safeColor = /^#[0-9A-Fa-f]{6}$/.test(tag.color || "")
+                  ? tag.color
+                  : "#0ea5e9";
+                return (
+                  <button
+                    key={tag.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleFilterTag(tag.id)}
+                    className={`customer-tag-chip ${
+                      active ? "customer-tag-chip--selected" : ""
+                    }`}
+                    style={{
+                      "--tag-color": safeColor,
+                      borderColor: active ? safeColor : `${safeColor}55`,
+                      backgroundColor: active
+                        ? `${safeColor}29`
+                        : `${safeColor}12`,
+                    }}
+                  >
+                    <span
+                      className="customer-tag-chip__dot"
+                      style={{ backgroundColor: safeColor }}
+                    />
+                    <span>{tag.name}</span>
+                    {tag.customer_count != null ? (
+                      <span className="customer-tag-chip__count">
+                        {tag.customer_count}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+              {selectedFilterTagIds.length > 0 ? (
+                <button
+                  type="button"
+                  className="customers-tag-filter-bar__clear"
+                  onClick={() => {
+                    setSelectedFilterTagIds([]);
+                    setCurrentPage(1);
+                  }}
+                >
+                  <X size={13} /> {t("clear_filters", "Clear")}
+                </button>
+              ) : null}
+            </div>
+          </div>
+        ) : null}
       </div>
 
       <div className="customers-table-container">
@@ -336,6 +523,7 @@ const CustomersPage = () => {
                 <th>{t("gender")}</th>
                 <th>{t("address")}</th>
                 <th>{t("type")}</th>
+                <th>{t("customer_tags", "Tags")}</th>
                 <th>{t("actions")}</th>
               </tr>
             </thead>
@@ -356,7 +544,7 @@ const CustomersPage = () => {
                   ))}
                   {customers.length === 0 && (
                     <tr>
-                      <td colSpan="6" className="customers-table__empty">
+                      <td colSpan="7" className="customers-table__empty">
                         {t("no_customers_found")}
                       </td>
                     </tr>
@@ -377,6 +565,19 @@ const CustomersPage = () => {
           onPageChange={handlePageChange}
         />
       )}
+
+      <ManageTagsModal
+        isOpen={isManageTagsOpen}
+        onClose={() => setIsManageTagsOpen(false)}
+        tags={availableTags}
+        onCreateTag={(payload) => createTagMutation.mutateAsync(payload)}
+        onUpdateTag={(payload) => updateTagMutation.mutateAsync(payload)}
+        onDeleteTag={(tagId) => deleteTagMutation.mutateAsync(tagId)}
+        isCreating={createTagMutation.isPending}
+        isUpdating={updateTagMutation.isPending}
+        isDeleting={deleteTagMutation.isPending}
+        theme={theme}
+      />
 
       {isFormOpen && (
         <div className="customers-modal-overlay">

@@ -16,6 +16,8 @@ import { useCreateSale, useSendInvoiceWhatsApp } from "../../hooks/useInvoices";
 import {
   useCustomers,
   useCreateCustomer,
+  useCustomerTags,
+  useCreateCustomerTag,
 } from "../../hooks/useCustomers";
 import { useInventory } from "../../hooks/useInventory";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -70,6 +72,8 @@ const SalesPage = () => {
   );
 
   const createCustomerMutation = useCreateCustomer();
+  const { data: availableTags = [] } = useCustomerTags();
+  const createCustomerTagMutation = useCreateCustomerTag();
   const sendInvoiceWhatsAppMutation = useSendInvoiceWhatsApp();
 
   const defaultPayments = useMemo(
@@ -106,6 +110,7 @@ const SalesPage = () => {
     address: "",
     type: "Regular",
     notes: "",
+    tag_ids: [],
   });
 
   useEffect(() => {
@@ -491,6 +496,8 @@ const SalesPage = () => {
         address: "",
         type: "Regular",
         notes: "",
+        tag_ids: [],
+        pending_tag: null,
       });
     } catch { void 0; } finally {
       setIsSavingCustomer(false);
@@ -633,6 +640,11 @@ const SalesPage = () => {
         onClose={() => setIsFormOpen(false)}
         onSubmit={handleSaveNewCustomer}
         theme={theme}
+        availableTags={availableTags}
+        onCreateTag={(tagPayload) =>
+          createCustomerTagMutation.mutateAsync(tagPayload)
+        }
+        isCreatingTag={createCustomerTagMutation.isPending}
       />
 
       <BarcodeScanner

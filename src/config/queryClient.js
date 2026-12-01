@@ -25,6 +25,8 @@ export const queryKeys = {
   customers: (filters = {}) => ['customers', filters],
   customer: (id) => ['customer', id],
   customerHistory: (id) => ['customer', id, 'history'],
+  customerTags: (branchId = null) =>
+    branchId ? ['customer-tags', String(branchId)] : ['customer-tags'],
 
   invoices: (filters = {}) => ['invoices', filters],
   invoice: (id) => ['invoice', id],
