@@ -56,13 +56,15 @@ beforeEach(() => {
 });
 
 describe("CustomerDetailPage", () => {
-  it("shows the customer name", () => {
+  it("shows the customer name", async () => {
     const { container } = setup();
+    await waitFor(() => expect(api.get).toHaveBeenCalled());
     expect(container.textContent).toContain("Sara Ali");
   });
 
-  it("shows the customer phone", () => {
+  it("shows the customer phone", async () => {
     const { container } = setup();
+    await waitFor(() => expect(api.get).toHaveBeenCalled());
     expect(container.textContent).toContain("9651111");
   });
 

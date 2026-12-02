@@ -33,3 +33,4 @@ graphify-out/
 
 # keep the example file in git
 !.env.example
+coverage/

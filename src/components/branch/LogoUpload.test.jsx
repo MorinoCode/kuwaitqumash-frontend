@@ -6,7 +6,7 @@ import LogoUpload from "./LogoUpload";
 import { renderWithProviders } from "../../test/renderWithProviders";
 
 vi.mock("../../api/axios", () => ({
-  apiBaseURL: "http://localhost:5001/api",
+  apiBaseURL: "http://localhost:4000/api",
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }));
 
@@ -56,7 +56,7 @@ describe("LogoUpload", () => {
     );
     expect(container.querySelector(".logo-upload__preview-img")).toHaveAttribute(
       "src",
-      "http://localhost:5001/uploads/store/logo.png",
+      "http://localhost:4000/uploads/store/logo.png",
     );
   });
 

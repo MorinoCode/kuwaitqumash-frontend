@@ -70,6 +70,7 @@ describe("StaffDetailsPage", () => {
   });
 
   it("renders a loader first", () => {
+    api.get.mockImplementation(() => new Promise(() => {}));
     const { container } = setup();
     expect(container.innerHTML.length).toBeGreaterThan(0);
   });
