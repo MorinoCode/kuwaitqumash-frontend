@@ -1377,5 +1377,6 @@
   "edit_history_title": "سابقه ویرایش‌ها",
   "save_invoice_changes": "ذخیره تغییرات",
   "invoice_edited_badge": "ویرایش‌شده",
-  "invoice_backdated_badge": "تاریخ گذشته"
+  "invoice_backdated_badge": "تاریخ گذشته",
+  "supplier": "تأمین‌کننده"
 }

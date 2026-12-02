@@ -475,6 +475,7 @@ const InvoicesPage = () => {
   };
 
   const totalRevenue = (invoices || []).reduce((acc, curr) => {
+    if (["Proforma", "Void", "Refunded"].includes(curr?.status)) return acc;
     const amount = parseFloat(curr?.total_amount) || 0;
     return acc + (isNaN(amount) ? 0 : amount);
   }, 0);
