@@ -21,6 +21,7 @@ import {
   ConvertProformaModal,
 } from "../../components/invoices/InvoicePaymentModals";
 import SendInvoiceEmailModal from "../../components/invoices/SendInvoiceEmailModal";
+import EditInvoiceModal from "../../components/invoices/EditInvoiceModal";
 import "./InvoicesPage.css";
 import {
   FileText,
@@ -38,6 +39,7 @@ import {
   FileCheck2,
   Ban,
   ClipboardCheck,
+  Edit3,
 } from "lucide-react";
 
 const InvoicesPage = () => {
@@ -70,7 +72,10 @@ const InvoicesPage = () => {
   const [paymentModalInvoice, setPaymentModalInvoice] = useState(null);
   const [convertModalInvoice, setConvertModalInvoice] = useState(null);
   const [emailModalInvoice, setEmailModalInvoice] = useState(null);
+  const [editModalInvoice, setEditModalInvoice] = useState(null);
   const voidProformaMutation = useVoidProforma();
+  const canEditInvoices =
+    user?.role === "store_owner" || user?.role === "branch_manager";
   const [selectedBranchIds, setSelectedBranchIds] = useState([]);
   const [activeTab, setActiveTab] = useState("current");
   const [pagination, setPagination] = useState({
@@ -670,6 +675,25 @@ const InvoicesPage = () => {
                         <span className={`inv-status-badge inv-status-badge--${statusSlug}`}>
                           {t(`inv_status_${statusSlug}`) || inv.status || "Paid"}
                         </span>
+                        {inv.edited_at ? (
+                          <div>
+                            <span
+                              className="invoices-row__audit-tag"
+                              title={inv.edit_reason || new Date(inv.edited_at).toLocaleString()}
+                            >
+                              {t("invoice_edited_badge") || "Edited"}
+                            </span>
+                          </div>
+                        ) : inv.recorded_at ? (
+                          <div>
+                            <span
+                              className="invoices-row__audit-tag"
+                              title={new Date(inv.recorded_at).toLocaleString()}
+                            >
+                              {t("invoice_backdated_badge") || "Backdated"}
+                            </span>
+                          </div>
+                        ) : null}
                       </td>
                       <td className="invoices-row__cell invoices-row__amount" data-label={t("total_amount")}>
                         <div>
@@ -685,6 +709,21 @@ const InvoicesPage = () => {
                       </td>
                       <td className="invoices-row__cell" data-label={t("actions")}>
                         <div className="invoices-actions">
+                          {canEditInvoices &&
+                            ["Paid", "Partially Paid", "Unpaid", "Proforma"].includes(
+                              inv.status || "Paid",
+                            ) && (
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--edit"
+                                onClick={() => setEditModalInvoice(inv)}
+                                title={t("edit_invoice_title") || "Edit Invoice"}
+                                aria-label={t("edit_invoice_title") || "Edit Invoice"}
+                              >
+                                <Edit3 size={15} />
+                                <span>{t("edit") || "Edit"}</span>
+                              </button>
+                            )}
                           {(inv.status === "Unpaid" ||
                             inv.status === "Partially Paid") && (
                             <button
@@ -961,6 +1000,14 @@ const InvoicesPage = () => {
           invoice={emailModalInvoice}
           theme={theme}
           onClose={() => setEmailModalInvoice(null)}
+        />
+      ) : null}
+
+      {editModalInvoice ? (
+        <EditInvoiceModal
+          invoice={editModalInvoice}
+          theme={theme}
+          onClose={() => setEditModalInvoice(null)}
         />
       ) : null}
     </div>

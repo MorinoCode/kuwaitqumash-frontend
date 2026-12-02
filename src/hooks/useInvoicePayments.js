@@ -121,3 +121,30 @@ export const useSendInvoiceEmail = () => {
     },
   });
 };
+
+export const useUpdateInvoice = () => {
+  const queryClient = useQueryClient();
+  const { t } = useTranslation();
+
+  return useMutation({
+    mutationFn: async ({ id, data }) => {
+      const res = await api.put(`/sales/invoices/${id}`, data);
+      return res.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.invoices() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.inventory() });
+      queryClient.invalidateQueries({ queryKey: queryKeys.dashboard() });
+      toast.success(
+        t("invoice_updated_success") || "Invoice updated successfully",
+      );
+    },
+    onError: (err) => {
+      toast.error(
+        err.response?.data?.message ||
+          t("invoice_update_failed") ||
+          "Failed to update invoice",
+      );
+    },
+  });
+};

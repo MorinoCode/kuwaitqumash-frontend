@@ -31,7 +31,7 @@ import InvoicePreviewModal from "../../components/sales/InvoicePreviewModal";
 import CustomerFormModal from "../../components/sales/CustomerFormModal";
 import "./SalesPage.css";
 import "../inventoryPage/InventoryPage.css";
-import { ShoppingCart, CheckCircle, Loader } from "lucide-react";
+import { ShoppingCart, CheckCircle, Loader, Calendar } from "lucide-react";
 import AddItemModal from "../../components/addItemModal/AddItemModal";
 import {
   computeLineTotal,
@@ -39,6 +39,16 @@ import {
   openInvoicePdfInBrowser,
 } from "./useSalesPayments";
 
+
+const getKuwaitYmdOffset = (daysBack = 0) => {
+  const shifted = new Date(
+    Date.now() + 3 * 60 * 60 * 1000 - daysBack * 24 * 60 * 60 * 1000,
+  );
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
 
 const SalesPage = () => {
   const { theme } = useTheme();
@@ -90,6 +100,9 @@ const SalesPage = () => {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [paymentMode, setPaymentMode] = useState("paid");
+  const todayKuwaitYmd = useMemo(() => getKuwaitYmdOffset(0), []);
+  const minSalesmanDateYmd = useMemo(() => getKuwaitYmdOffset(30), []);
+  const [saleDate, setSaleDate] = useState(() => getKuwaitYmdOffset(0));
   const [lastInvoice, setLastInvoice] = useState(null);
   const [waConnected, setWaConnected] = useState(false);
   const [printPdfLoading, setPrintPdfLoading] = useState(false);
@@ -431,6 +444,7 @@ const SalesPage = () => {
     const payload = {
       customer_id: selectedCustomer.id,
       branch_id: activeBranchId,
+      ...(saleDate && saleDate !== todayKuwaitYmd ? { sale_date: saleDate } : {}),
       payment_mode: paymentMode,
       items: cart.map((i) => ({
         id: i.id,
@@ -469,6 +483,7 @@ const SalesPage = () => {
       setIsPreviewOpen(true);
       setCart([]);
       setPaymentMode("paid");
+      setSaleDate(getKuwaitYmdOffset(0));
       setPayments([{ method: "K-Net", amount: "", reference: "" }]);
       setSelectedCustomer(null);
       resetPaymentTracking();
@@ -559,6 +574,40 @@ const SalesPage = () => {
         <div className="sales-header__title-group">
           <ShoppingCart size={28} className="sales-header__icon" />
           <h1 className="sales-header__title">{t("new_sale")}</h1>
+        </div>
+        <div
+          className={`sales-date-picker ${saleDate !== todayKuwaitYmd ? "sales-date-picker--backdated" : ""}`}
+        >
+          <label htmlFor="sales-invoice-date" className="sales-date-picker__label">
+            <Calendar size={15} />
+            <span>{t("invoice_date_label") || "Invoice Date"}:</span>
+          </label>
+          <input
+            id="sales-invoice-date"
+            type="date"
+            className="sales-date-picker__input"
+            max={todayKuwaitYmd}
+            min={user?.role === "sales_man" ? minSalesmanDateYmd : undefined}
+            value={saleDate}
+            onChange={(e) => setSaleDate(e.target.value || todayKuwaitYmd)}
+          />
+          {saleDate === todayKuwaitYmd ? (
+            <button
+              type="button"
+              className="sales-date-picker__pill"
+              onClick={() => setSaleDate(getKuwaitYmdOffset(1))}
+            >
+              {t("yesterday") || "Yesterday"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="sales-date-picker__pill sales-date-picker__pill--reset"
+              onClick={() => setSaleDate(todayKuwaitYmd)}
+            >
+              {t("backdated_reset_today") || "Backdated • Reset to Today"}
+            </button>
+          )}
         </div>
       </header>
 
