@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 const E2E_TENANT = process.env.E2E_TENANT || "e2e-shared-qa";
 const E2E_USER = process.env.E2E_OWNER_USER || "e2eowner";
 const E2E_PASS = process.env.E2E_OWNER_PASS || "Password123!";
-const API_BASE = process.env.E2E_API_URL || "http://localhost:4000/api";
+const API_BASE = process.env.E2E_API_URL || "http://localhost:4100/api";
 
 function attachStrictMonitors(page) {
   const consoleErrors = [];

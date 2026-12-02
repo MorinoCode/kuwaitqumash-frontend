@@ -15,7 +15,7 @@ function resolveApiBaseUrl() {
             if (envUrl && (envUrl.includes('localhost') || envUrl.includes('127.0.0.1'))) {
                 return envUrl;
             }
-            return 'http://localhost:4000';
+            return 'http://localhost:4100';
         }
 
         const envUrl = import.meta.env.VITE_API_URL;
@@ -27,7 +27,7 @@ function resolveApiBaseUrl() {
 
     return (
         import.meta.env.VITE_API_URL ||
-        (import.meta.env.PROD ? 'https://152.70.24.75.nip.io' : 'http://localhost:4000')
+        (import.meta.env.PROD ? 'https://152.70.24.75.nip.io' : 'http://localhost:4100')
     );
 }
 
@@ -126,5 +126,5 @@ instance.interceptors.response.use(
     }
 );
 
-export const apiBaseURL = instance.defaults.baseURL || 'http://localhost:4000/api';
+export const apiBaseURL = instance.defaults.baseURL || 'http://localhost:4100/api';
 export default instance;
