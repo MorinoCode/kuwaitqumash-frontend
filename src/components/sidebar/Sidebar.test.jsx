@@ -96,6 +96,22 @@ describe("Sidebar", () => {
     expect(document.querySelector('a[href="/manage"]')).toBeTruthy();
   });
 
+  it("shows financial reports link to owners and managers but hides it from sales staff", async () => {
+    const ownerView = setup({ role: "store_owner" });
+    await waitFor(() => expect(screen.getByText("Ali Hassan")).toBeInTheDocument());
+    expect(document.querySelector('a[href="/financial-reports"]')).toBeTruthy();
+    ownerView.unmount();
+
+    const managerView = setup({ role: "branch_manager" });
+    await waitFor(() => expect(screen.getByText("Ali Hassan")).toBeInTheDocument());
+    expect(document.querySelector('a[href="/financial-reports"]')).toBeTruthy();
+    managerView.unmount();
+
+    setup({ role: "sales_man" });
+    await waitFor(() => expect(screen.getByText("Ali Hassan")).toBeInTheDocument());
+    expect(document.querySelector('a[href="/financial-reports"]')).toBeNull();
+  });
+
   it("switches the active branch from the dropdown", async () => {
     setup();
     await waitFor(() => expect(screen.getByText("Ali Hassan")).toBeInTheDocument());

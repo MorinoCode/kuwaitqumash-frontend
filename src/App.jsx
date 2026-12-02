@@ -39,6 +39,9 @@ const InvoicesPage = lazy(() => import("./pages/invoicesPage/InvoicesPage"));
 const ShiftSummaryPage = lazy(
   () => import("./pages/shiftSummaryPage/ShiftSummaryPage"),
 );
+const FinancialReportsPage = lazy(
+  () => import("./pages/financialReportsPage/FinancialReportsPage"),
+);
 const RefundPage = lazy(() => import("./pages/refundPage/RefundPage"));
 const RefundsPage = lazy(() => import("./pages/refundsPage/RefundsPage"));
 const ContactPage = lazy(() => import("./pages/contactPage/ContactPage"));
@@ -228,6 +231,16 @@ function App() {
                       <ErrorBoundary>
                         <ShiftSummaryPage />
                       </ErrorBoundary>
+                    }
+                  />
+                  <Route
+                    path="/financial-reports"
+                    element={
+                      <RequireRole allowedRoles={MANAGEMENT_ROLES}>
+                        <ErrorBoundary>
+                          <FinancialReportsPage />
+                        </ErrorBoundary>
+                      </RequireRole>
                     }
                   />
                   <Route

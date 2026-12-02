@@ -1,9 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import OwnerDashboard from "./OwnerDashboard";
 import { useDashboardOwner } from "../../hooks/useDashboard";
 import api from "../../api/axios";
 import { renderWithProviders } from "../../test/renderWithProviders";
+
+const renderDashboard = () =>
+  renderWithProviders(
+    <MemoryRouter>
+      <OwnerDashboard />
+    </MemoryRouter>,
+  );
 
 const refresh = vi.fn();
 
@@ -37,13 +45,13 @@ beforeEach(() => vi.clearAllMocks());
 describe("OwnerDashboard", () => {
   it("shows a loader while data is pending", () => {
     useDashboardOwner.mockReturnValue({ data: undefined, isLoading: true, isError: false, refresh });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
     expect(container.innerHTML.length).toBeGreaterThan(0);
   });
 
   it("renders the dashboard heading", () => {
     useDashboardOwner.mockReturnValue({ data, isLoading: false, isError: false, refresh });
-    renderWithProviders(<OwnerDashboard />);
+    renderDashboard();
     expect(screen.getAllByRole("heading").length).toBeGreaterThan(0);
   });
 
@@ -55,7 +63,7 @@ describe("OwnerDashboard", () => {
       error: { message: "boom" },
       refresh,
     });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
     const retry = container.querySelector(".dashboard-page__retry, .dashboard-error button");
     if (retry) {
       fireEvent.click(retry);
@@ -65,7 +73,7 @@ describe("OwnerDashboard", () => {
 
   it("renders the revenue numbers", () => {
     useDashboardOwner.mockReturnValue({ data, isLoading: false, isError: false, refresh });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
     expect(container.textContent.length).toBeGreaterThan(50);
   });
 
@@ -85,7 +93,7 @@ describe("OwnerDashboard", () => {
       isError: false,
       refresh,
     });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
     expect(container.querySelectorAll(".stock-table__action-btn").length).toBe(2);
   });
 
@@ -97,7 +105,7 @@ describe("OwnerDashboard", () => {
       isError: false,
       refresh,
     });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
 
     fireEvent.click(container.querySelector(".stock-table__action-btn"));
 
@@ -115,7 +123,7 @@ describe("OwnerDashboard", () => {
       isError: false,
       refresh,
     });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
 
     fireEvent.click(container.querySelector(".stock-table__action-btn--danger"));
 
@@ -133,11 +141,18 @@ describe("OwnerDashboard", () => {
       isError: false,
       refresh,
     });
-    const { container } = renderWithProviders(<OwnerDashboard />);
+    const { container } = renderDashboard();
 
     fireEvent.click(container.querySelector(".stock-table__action-btn--danger"));
 
     await waitFor(() => expect(api.delete).toHaveBeenCalledWith("/inventory/7"));
     confirmSpy.mockRestore();
+  });
+
+  it("renders a secondary shortcut link to /financial-reports in the header", () => {
+    useDashboardOwner.mockReturnValue({ data, isLoading: false, isError: false, refresh });
+    const { container } = renderDashboard();
+    const link = container.querySelector('a[href="/financial-reports"]');
+    expect(link).toBeTruthy();
   });
 });

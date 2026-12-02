@@ -9,7 +9,7 @@ import { useBranches } from "../../hooks/useBranches";
 import "./Sidebar.css";
 import {
   Home, LayoutDashboard, Package, ShoppingCart, Layers, Store, ChevronDown,
-  Users, X, Settings, Check, FileText, RotateCcw, ClipboardCheck
+  Users, X, Settings, Check, FileText, RotateCcw, ClipboardCheck, Scale
 } from "lucide-react";
 
 const Sidebar = ({ closeSidebar }) => {
@@ -250,6 +250,17 @@ const Sidebar = ({ closeSidebar }) => {
         >
           <ClipboardCheck size={20} /> <span>{t('shift_summary_nav') || 'Shift Summary'}</span>
         </Link>
+        {['store_owner', 'branch_manager'].includes(currentUser?.role) && (
+          <Link
+            to="/financial-reports"
+            className={`sidebar__nav-item sidebar__nav-item--${theme} ${isActive("/financial-reports")}`}
+            onClick={closeSidebar}
+            aria-label={t('financial_reports_nav') || 'Financial Reports'}
+            aria-current={isActive("/financial-reports") ? 'page' : undefined}
+          >
+            <Scale size={20} /> <span>{t('financial_reports_nav') || 'Financial Reports'}</span>
+          </Link>
+        )}
         <Link
           to="/customers"
           className={`sidebar__nav-item sidebar__nav-item--${theme} ${isActive("/customers")}`}
