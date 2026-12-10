@@ -13,9 +13,12 @@ import { useAuth } from "../../context/AuthContext";
 import useBranchStore from "../../store/branchStore";
 import useSaleDraftStore from "../../store/saleDraftStore";
 import { useCreateSale, useSendInvoiceWhatsApp } from "../../hooks/useInvoices";
+import { useSendInvoiceEmail } from "../../hooks/useInvoicePayments";
 import {
   useCustomers,
   useCreateCustomer,
+  useCustomerTags,
+  useCreateCustomerTag,
 } from "../../hooks/useCustomers";
 import { useInventory } from "../../hooks/useInventory";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -28,7 +31,7 @@ import InvoicePreviewModal from "../../components/sales/InvoicePreviewModal";
 import CustomerFormModal from "../../components/sales/CustomerFormModal";
 import "./SalesPage.css";
 import "../inventoryPage/InventoryPage.css";
-import { ShoppingCart, CheckCircle, Loader } from "lucide-react";
+import { ShoppingCart, CheckCircle, Loader, Calendar } from "lucide-react";
 import AddItemModal from "../../components/addItemModal/AddItemModal";
 import {
   computeLineTotal,
@@ -36,6 +39,16 @@ import {
   openInvoicePdfInBrowser,
 } from "./useSalesPayments";
 
+
+const getKuwaitYmdOffset = (daysBack = 0) => {
+  const shifted = new Date(
+    Date.now() + 3 * 60 * 60 * 1000 - daysBack * 24 * 60 * 60 * 1000,
+  );
+  const y = shifted.getUTCFullYear();
+  const m = String(shifted.getUTCMonth() + 1).padStart(2, "0");
+  const d = String(shifted.getUTCDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
 
 const SalesPage = () => {
   const { theme } = useTheme();
@@ -70,7 +83,10 @@ const SalesPage = () => {
   );
 
   const createCustomerMutation = useCreateCustomer();
+  const { data: availableTags = [] } = useCustomerTags();
+  const createCustomerTagMutation = useCreateCustomerTag();
   const sendInvoiceWhatsAppMutation = useSendInvoiceWhatsApp();
+  const sendInvoiceEmailMutation = useSendInvoiceEmail();
 
   const defaultPayments = useMemo(
     () => [{ method: "K-Net", amount: "", reference: "" }],
@@ -83,6 +99,10 @@ const SalesPage = () => {
 
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [paymentMode, setPaymentMode] = useState("paid");
+  const todayKuwaitYmd = useMemo(() => getKuwaitYmdOffset(0), []);
+  const minSalesmanDateYmd = useMemo(() => getKuwaitYmdOffset(30), []);
+  const [saleDate, setSaleDate] = useState(() => getKuwaitYmdOffset(0));
   const [lastInvoice, setLastInvoice] = useState(null);
   const [waConnected, setWaConnected] = useState(false);
   const [printPdfLoading, setPrintPdfLoading] = useState(false);
@@ -102,10 +122,12 @@ const SalesPage = () => {
   const [formData, setFormData] = useState({
     full_name: "",
     phone: "",
+    email: "",
     gender: "M",
     address: "",
     type: "Regular",
     notes: "",
+    tag_ids: [],
   });
 
   useEffect(() => {
@@ -392,18 +414,29 @@ const SalesPage = () => {
 
     const actualRemaining = actualGrandTotal - actualTotalPaid;
 
-    if (Math.abs(actualRemaining) > 0.05) {
-      return toast.error(t("payment_mismatch"));
+    if (paymentMode === "paid") {
+      if (Math.abs(actualRemaining) > 0.05) {
+        return toast.error(t("payment_mismatch"));
+      }
+    } else if (paymentMode === "partial") {
+      if (actualTotalPaid <= 0 || actualTotalPaid > actualGrandTotal + 0.05) {
+        return toast.error(
+          t("partial_amount_hint") ||
+            "Enter an amount greater than 0 and less than or equal to the total.",
+        );
+      }
     }
 
-    const hasInvalidAmounts = payments.some((p) => {
-      const amount = parseFloat(p.amount);
-      return isNaN(amount) || amount < 0;
-    });
-    if (hasInvalidAmounts) {
-      return toast.error(
-        t("invalid_payment_amount") || "Invalid payment amounts",
-      );
+    if (paymentMode === "paid" || paymentMode === "partial") {
+      const hasInvalidAmounts = payments.some((p) => {
+        const amount = parseFloat(p.amount);
+        return isNaN(amount) || amount < 0;
+      });
+      if (hasInvalidAmounts) {
+        return toast.error(
+          t("invalid_payment_amount") || "Invalid payment amounts",
+        );
+      }
     }
 
     setIsLoading(true);
@@ -411,6 +444,8 @@ const SalesPage = () => {
     const payload = {
       customer_id: selectedCustomer.id,
       branch_id: activeBranchId,
+      ...(saleDate && saleDate !== todayKuwaitYmd ? { sale_date: saleDate } : {}),
+      payment_mode: paymentMode,
       items: cart.map((i) => ({
         id: i.id,
         meters: Math.max(0, parseFloat(i.meters) || 0),
@@ -419,14 +454,20 @@ const SalesPage = () => {
         total_price: computeLineTotal(i),
         quantity: Math.max(1, parseInt(i.cartQty, 10) || 1),
       })),
-      payments: payments
-        .filter((p) => parseFloat(p.amount) > 0)
-        .map((p) => ({
-          method: p.method,
-          amount: parseFloat(p.amount),
-          reference: (p.reference || "").trim(),
-        })),
-      notes: "Point of Sale Transaction",
+      payments:
+        paymentMode === "proforma" || paymentMode === "unpaid"
+          ? []
+          : payments
+              .filter((p) => parseFloat(p.amount) > 0)
+              .map((p) => ({
+                method: p.method,
+                amount: parseFloat(p.amount),
+                reference: (p.reference || "").trim(),
+              })),
+      notes:
+        paymentMode === "proforma"
+          ? "Proforma Quote"
+          : "Point of Sale Transaction",
     };
 
     try {
@@ -441,6 +482,8 @@ const SalesPage = () => {
       );
       setIsPreviewOpen(true);
       setCart([]);
+      setPaymentMode("paid");
+      setSaleDate(getKuwaitYmdOffset(0));
       setPayments([{ method: "K-Net", amount: "", reference: "" }]);
       setSelectedCustomer(null);
       resetPaymentTracking();
@@ -469,12 +512,27 @@ const SalesPage = () => {
     }
   };
 
+  const handleSendEmail = async (email) => {
+    if (!lastInvoice?.id) return false;
+    try {
+      await sendInvoiceEmailMutation.mutateAsync({
+        id: lastInvoice.id,
+        email,
+        save_to_customer: Boolean(lastInvoice?.customer && !lastInvoice?.customer?.email),
+      });
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const handleSaveNewCustomer = async (e) => {
     e.preventDefault();
     try {
       setIsSavingCustomer(true);
       const customerData = {
         ...formData,
+        email: formData.email ? formData.email.trim().toLowerCase() : "",
         branch_id: activeBranchId,
       };
 
@@ -487,10 +545,13 @@ const SalesPage = () => {
       setFormData({
         full_name: "",
         phone: "",
+        email: "",
         gender: "M",
         address: "",
         type: "Regular",
         notes: "",
+        tag_ids: [],
+        pending_tag: null,
       });
     } catch { void 0; } finally {
       setIsSavingCustomer(false);
@@ -514,6 +575,40 @@ const SalesPage = () => {
           <ShoppingCart size={28} className="sales-header__icon" />
           <h1 className="sales-header__title">{t("new_sale")}</h1>
         </div>
+        <div
+          className={`sales-date-picker ${saleDate !== todayKuwaitYmd ? "sales-date-picker--backdated" : ""}`}
+        >
+          <label htmlFor="sales-invoice-date" className="sales-date-picker__label">
+            <Calendar size={15} />
+            <span>{t("invoice_date_label") || "Invoice Date"}:</span>
+          </label>
+          <input
+            id="sales-invoice-date"
+            type="date"
+            className="sales-date-picker__input"
+            max={todayKuwaitYmd}
+            min={user?.role === "sales_man" ? minSalesmanDateYmd : undefined}
+            value={saleDate}
+            onChange={(e) => setSaleDate(e.target.value || todayKuwaitYmd)}
+          />
+          {saleDate === todayKuwaitYmd ? (
+            <button
+              type="button"
+              className="sales-date-picker__pill"
+              onClick={() => setSaleDate(getKuwaitYmdOffset(1))}
+            >
+              {t("yesterday") || "Yesterday"}
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="sales-date-picker__pill sales-date-picker__pill--reset"
+              onClick={() => setSaleDate(todayKuwaitYmd)}
+            >
+              {t("backdated_reset_today") || "Backdated • Reset to Today"}
+            </button>
+          )}
+        </div>
       </header>
 
       <div className="sales-grid">
@@ -525,6 +620,7 @@ const SalesPage = () => {
             showItemDropdown={showItemDropdown}
             onAddToCart={addToCart}
             onScanClick={handleCameraScan}
+            onDirectScan={handleScanSuccess}
             onAddItemClick={() => setIsAddItemModalOpen(true)}
             onSearchFocus={() => setShowItemDropdown(true)}
             onSearchBlur={() =>
@@ -566,6 +662,15 @@ const SalesPage = () => {
             totalPaid={totalPaid}
             remaining={remaining}
             payments={payments}
+            paymentMode={paymentMode}
+            onPaymentModeChange={(nextMode) => {
+              setPaymentMode(nextMode);
+              if (nextMode === "paid" && grandTotal > 0) {
+                setPayments([{ method: payments[0]?.method || "K-Net", amount: grandTotal.toFixed(3), reference: "" }]);
+              } else if (nextMode === "partial" && grandTotal > 0) {
+                setPayments([{ method: payments[0]?.method || "Cash", amount: (grandTotal / 2).toFixed(3), reference: "" }]);
+              }
+            }}
             onUpdatePayment={updatePayment}
             onAddPayment={addPaymentMethod}
             onRemovePayment={removePayment}
@@ -576,7 +681,11 @@ const SalesPage = () => {
           <button
             className="sales-btn sales-btn--large sales-btn--primary"
             disabled={
-              Math.abs(remaining) > 0.01 || cart.length === 0 || isLoading
+              cart.length === 0 ||
+              isLoading ||
+              (paymentMode === "paid" && Math.abs(remaining) > 0.01) ||
+              (paymentMode === "partial" &&
+                (totalPaid <= 0 || totalPaid > grandTotal + 0.01))
             }
             onClick={handleSubmitSale}
             aria-label={t("complete_sale") || "Complete sale"}
@@ -592,7 +701,12 @@ const SalesPage = () => {
               </>
             ) : (
               <>
-                <CheckCircle size={20} /> {t("complete_sale")}
+                <CheckCircle size={20} />{" "}
+                {paymentMode === "proforma"
+                  ? t("issue_proforma") || "Issue Proforma Quote"
+                  : paymentMode === "unpaid"
+                    ? t("complete_credit_sale") || "Save Unpaid Invoice"
+                    : t("complete_sale")}
               </>
             )}
           </button>
@@ -606,6 +720,7 @@ const SalesPage = () => {
         waStep={waStep}
         waCustomPhone={waCustomPhone}
         waSending={waSending}
+        emailSending={sendInvoiceEmailMutation.isPending}
         printPdfLoading={printPdfLoading}
         onClose={() => {
           setIsPreviewOpen(false);
@@ -614,6 +729,7 @@ const SalesPage = () => {
         }}
         onOpenPDF={handleOpenPDF}
         onSendWa={handleSendWa}
+        onSendEmail={handleSendEmail}
         onEditPhone={(phone) => {
           setWaCustomPhone(phone);
           setWaStep("input");
@@ -633,6 +749,11 @@ const SalesPage = () => {
         onClose={() => setIsFormOpen(false)}
         onSubmit={handleSaveNewCustomer}
         theme={theme}
+        availableTags={availableTags}
+        onCreateTag={(tagPayload) =>
+          createCustomerTagMutation.mutateAsync(tagPayload)
+        }
+        isCreatingTag={createCustomerTagMutation.isPending}
       />
 
       <BarcodeScanner

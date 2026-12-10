@@ -7,10 +7,13 @@ import {
   useCreateInventoryItem,
   useUpdateInventoryItem,
 } from "../../hooks/useInventory";
+import { useBranches } from "../../hooks/useBranches";
+import { useAuth } from "../../context/AuthContext";
 import {
   optionValue,
   optionLabel,
   getTotalStockMeters,
+  buildArabicInvoiceItemName,
   COUNTRIES,
   FABRIC_TYPES,
   PATTERNS,
@@ -28,6 +31,7 @@ const round3 = (value) => Math.round((Number(value) || 0) * 1000) / 1000;
 
 const EMPTY_ITEM = {
   item_name: "",
+  item_name_ar: "",
   fabric_type: "",
   composition: "",
   pattern: "",
@@ -41,6 +45,7 @@ const EMPTY_ITEM = {
   price_per_meter: "",
   country_of_origin: "Kuwait",
   barcode: "",
+  sku: "",
   description: "",
   description_ar: "",
 };
@@ -59,6 +64,8 @@ const AddItemModal = ({
 }) => {
   const { theme } = useTheme();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const { data: branches = [] } = useBranches(isOpen);
 
   const createItemMutation = useCreateInventoryItem();
   const updateItemMutation = useUpdateInventoryItem();
@@ -66,6 +73,8 @@ const AddItemModal = ({
   const isEditMode = !!itemToEdit;
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(EMPTY_ITEM);
+  const [shareMode, setShareMode] = useState("single");
+  const [sharedBranchIds, setSharedBranchIds] = useState([]);
   // True when editing a roll item that already has partial meters cut (e.g. 117m of 30m rolls)
   const [isPartialRollEdit, setIsPartialRollEdit] = useState(false);
 
@@ -118,6 +127,7 @@ const AddItemModal = ({
       setForm({
         ...EMPTY_ITEM,
         item_name: itemToEdit.item_name || "",
+        item_name_ar: itemToEdit.item_name_ar || "",
         fabric_type: itemToEdit.fabric_type || "",
         composition: itemToEdit.composition || "",
         pattern: itemToEdit.pattern || "",
@@ -131,12 +141,28 @@ const AddItemModal = ({
         price_per_meter: itemToEdit.price_per_meter ?? "",
         country_of_origin: itemToEdit.country_of_origin || "Kuwait",
         barcode: itemToEdit.barcode || "",
+        sku: itemToEdit.sku || "",
         description: itemToEdit.description || "",
         description_ar: itemToEdit.description_ar || "",
       });
+      if (itemToEdit.is_shared_all_branches) {
+        setShareMode("all");
+        setSharedBranchIds([]);
+      } else if (
+        Array.isArray(itemToEdit.shared_branch_ids) &&
+        itemToEdit.shared_branch_ids.length > 0
+      ) {
+        setShareMode("selected");
+        setSharedBranchIds(itemToEdit.shared_branch_ids.map((id) => Number(id)));
+      } else {
+        setShareMode("single");
+        setSharedBranchIds([]);
+      }
     } else {
       setIsPartialRollEdit(false);
       setForm(EMPTY_ITEM);
+      setShareMode("single");
+      setSharedBranchIds([]);
     }
   }, [isOpen, itemToEdit]);
 
@@ -168,9 +194,18 @@ const AddItemModal = ({
     const isRoll = form.unit === "roll";
     const parsedRollLen = isRoll ? (num(form.roll_length_m) ?? null) : null;
 
+    const suggestedArabicName = buildArabicInvoiceItemName({
+      fabric_type: fabricType,
+      pattern: optionValue(PATTERNS, form.pattern),
+      color: optionValue(COLORS, form.color),
+      item_name: form.item_name || fallbackName,
+    });
+
     return {
       fabric_type: fabricType,
       item_name: (form.item_name || fallbackName || "").trim() || undefined,
+      item_name_ar:
+        (form.item_name_ar || suggestedArabicName || "").trim() || undefined,
       composition: optionValue(COMPOSITIONS, form.composition) || undefined,
       pattern: optionValue(PATTERNS, form.pattern) || undefined,
       color: optionValue(COLORS, form.color) || undefined,
@@ -183,9 +218,12 @@ const AddItemModal = ({
       price_per_meter: num(form.price_per_meter) ?? 0,
       country_of_origin: form.country_of_origin || undefined,
       barcode: form.barcode || undefined,
+      sku: form.sku || undefined,
       description: form.description || undefined,
       description_ar: form.description_ar || undefined,
       branch_id: activeBranchId || itemToEdit?.branch_id || undefined,
+      is_shared_all_branches: shareMode === "all",
+      shared_branch_ids: shareMode === "selected" ? sharedBranchIds : [],
     };
   };
 
@@ -502,15 +540,129 @@ const AddItemModal = ({
 
             <div className="inventory-form__section">
               <label className="inventory-form__section-label">
-                {t("barcode") || "Barcode"}
+                {t("barcode") || "Barcode"} (EAN-13)
               </label>
               <input
                 className="inventory-form__input"
                 value={form.barcode}
                 onChange={update("barcode")}
-                placeholder={t("barcode_optional_hint") || "Leave empty to generate"}
+                placeholder={
+                  t("barcode_ean13_hint") ||
+                  "Auto-generated GS1 EAN-13, or enter official barcode"
+                }
               />
             </div>
+
+            <div className="inventory-form__section">
+              <label className="inventory-form__section-label">
+                {t("sku") || "SKU Code"}
+              </label>
+              <input
+                className="inventory-form__input"
+                value={form.sku}
+                onChange={update("sku")}
+                placeholder={
+                  t("sku_optional_hint") ||
+                  "Auto-generated E-Commerce SKU (e.g. SI-FLO-BLK-4K9M)"
+                }
+              />
+            </div>
+          </div>
+
+          {branches.length > 1 ? (
+            <div className="inventory-form__section inventory-share-box">
+              <label className="inventory-form__section-label">
+                {t("branch_availability") || "Branch / Warehouse Availability"}
+              </label>
+              <div className="inventory-share-box__modes">
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "single" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("single")}
+                >
+                  {t("share_mode_single") || "This branch only"}
+                </button>
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "all" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("all")}
+                >
+                  {t("share_mode_all") || "All branches (Shared)"}
+                </button>
+                <button
+                  type="button"
+                  className={`inventory-share-box__mode ${
+                    shareMode === "selected" ? "inventory-share-box__mode--active" : ""
+                  }`}
+                  onClick={() => setShareMode("selected")}
+                >
+                  {t("share_mode_selected") || "Selected branches"}
+                </button>
+              </div>
+              {shareMode === "selected" ? (
+                <div className="inventory-share-box__chips">
+                  {branches
+                    .filter(
+                      (b) =>
+                        Number(b.id) !==
+                        Number(
+                          activeBranchId ||
+                            itemToEdit?.branch_id ||
+                            user?.branch_id,
+                        ),
+                    )
+                    .map((b) => {
+                      const active = sharedBranchIds.includes(Number(b.id));
+                      return (
+                        <button
+                          key={b.id}
+                          type="button"
+                          aria-pressed={active}
+                          className={`inventory-share-box__chip ${
+                            active ? "inventory-share-box__chip--active" : ""
+                          }`}
+                          onClick={() => {
+                            const bid = Number(b.id);
+                            setSharedBranchIds((prev) =>
+                              prev.includes(bid)
+                                ? prev.filter((id) => id !== bid)
+                                : [...prev, bid],
+                            );
+                          }}
+                        >
+                          {b.name}
+                        </button>
+                      );
+                    })}
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="inventory-form__section">
+            <label className="inventory-form__section-label">
+              {t("item_name_ar_label") || "Arabic Name on Invoice (الاسم بالعربية)"}
+            </label>
+            <input
+              className="inventory-form__input"
+              dir="rtl"
+              value={form.item_name_ar}
+              onChange={update("item_name_ar")}
+              placeholder={
+                form.fabric_type
+                  ? buildArabicInvoiceItemName({
+                      fabric_type: optionValue(FABRIC_TYPES, form.fabric_type),
+                      pattern: optionValue(PATTERNS, form.pattern),
+                      color: optionValue(COLORS, form.color),
+                    })
+                  : t("item_name_ar_hint") ||
+                    "Auto-generated in Arabic for Kuwait invoices (e.g. حرير زهري أسود)"
+              }
+            />
           </div>
 
           <div className="inventory-form__section">

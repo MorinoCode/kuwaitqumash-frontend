@@ -20,6 +20,12 @@ export default defineConfig({
         "src/**/*.css",
       ],
       reporter: ["text-summary", "json-summary", "text"],
+      thresholds: {
+        lines: 68,
+        statements: 68,
+        branches: 55,
+        functions: 49,
+      },
     },
   },
 });

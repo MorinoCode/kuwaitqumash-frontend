@@ -16,12 +16,14 @@ import {
 import { useReactToPrint } from "react-to-print";
 import { toast } from "react-toastify";
 import { useTheme } from "../../context/ThemeContext";
+import { useAuth } from "../../context/AuthContext";
 import useTenantStore from "../../store/tenantStore";
 import {
   useInventoryItem,
   useDeleteInventoryItem,
 } from "../../hooks/useInventory";
 import { BarcodeLabel } from "../../components/barcode/BarcodeLabel";
+import { resolveBarcodeRenderConfig } from "../../utils/barcodeFormat";
 import AddItemModal from "../../components/addItemModal/AddItemModal";
 import useBranchStore from "../../store/branchStore";
 
@@ -38,6 +40,7 @@ const ItemDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { theme } = useTheme();
+  const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const currency = t("kwd") || "KWD";
 
@@ -154,18 +157,24 @@ const ItemDetailsPage = () => {
           >
             <Printer size={18} /> {t("print")}
           </button>
-          <button
-            className="item-action-btn item-action-btn--primary"
-            onClick={() => setIsEditModalOpen(true)}
-          >
-            <Edit3 size={18} /> {t("edit")}
-          </button>
-          <button
-            className="item-action-btn item-action-btn--danger"
-            onClick={handleDeleteItem}
-          >
-            <Trash2 size={18} /> {t("delete")}
-          </button>
+          {(!user ||
+            user.role === "store_owner" ||
+            Number(item.branch_id) === Number(user.branch_id)) ? (
+            <>
+              <button
+                className="item-action-btn item-action-btn--primary"
+                onClick={() => setIsEditModalOpen(true)}
+              >
+                <Edit3 size={18} /> {t("edit")}
+              </button>
+              <button
+                className="item-action-btn item-action-btn--danger"
+                onClick={handleDeleteItem}
+              >
+                <Trash2 size={18} /> {t("delete")}
+              </button>
+            </>
+          ) : null}
         </div>
       </header>
 
@@ -269,8 +278,44 @@ const ItemDetailsPage = () => {
             </div>
             <div className="item-info__group">
               <label>{t("barcode")}</label>
-              <p className="item-info__value">{item.barcode || "-"}</p>
+              <p className="item-info__value">
+                {item.barcode || "-"}
+                {item.barcode ? (
+                  <span
+                    style={{
+                      marginInlineStart: "0.5rem",
+                      fontSize: "0.72rem",
+                      padding: "0.12rem 0.45rem",
+                      borderRadius: "9999px",
+                      background: "rgba(45, 212, 191, 0.14)",
+                      color: "#2dd4bf",
+                      fontWeight: 600,
+                    }}
+                  >
+                    {resolveBarcodeRenderConfig(item.barcode).standardLabel}
+                  </span>
+                ) : null}
+              </p>
             </div>
+            <div className="item-info__group">
+              <label>{t("sku") || "SKU"}</label>
+              <p className="item-info__value">{item.sku || "-"}</p>
+            </div>
+            {(item.is_shared_all_branches ||
+              (Array.isArray(item.shared_branch_ids) &&
+                item.shared_branch_ids.length > 0)) ? (
+              <div className="item-info__group">
+                <label>{t("branch_availability") || "Branch Availability"}</label>
+                <p className="item-info__value">
+                  {item.is_shared_all_branches
+                    ? t("share_mode_all") || "All branches (Shared)"
+                    : t("shared_some_branches_badge", {
+                        count: item.shared_branch_ids.length,
+                        defaultValue: `Shared (+${item.shared_branch_ids.length})`,
+                      })}
+                </p>
+              </div>
+            ) : null}
             <div className="item-info__group">
               <label>{t("status")}</label>
               <p className="item-info__value">

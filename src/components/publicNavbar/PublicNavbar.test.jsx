@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent } from "@testing-library/react";
+import { fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import PublicNavbar from "./PublicNavbar";
 import { renderWithProviders } from "../../test/renderWithProviders";
@@ -49,7 +49,7 @@ describe("PublicNavbar", () => {
     expect(container.querySelectorAll('[role="menuitemradio"]').length).toBe(0);
   });
 
-  it("changes language when an option is selected", () => {
+  it("changes language when an option is selected", async () => {
     const { container } = renderNavbar("/");
     fireEvent.click(container.querySelector(".landing-nav__lang"));
 
@@ -57,7 +57,9 @@ describe("PublicNavbar", () => {
     expect(options.length).toBe(3);
 
     fireEvent.click(options[0]);
-    expect(container.querySelectorAll('[role="menuitemradio"]').length).toBe(0);
+    await waitFor(() => {
+      expect(container.querySelectorAll('[role="menuitemradio"]').length).toBe(0);
+    });
   });
 
   it("shows primary CTA on login page and hides it on /contact", () => {

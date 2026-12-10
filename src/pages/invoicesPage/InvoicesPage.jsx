@@ -14,6 +14,14 @@ import BranchSelector from "../../components/analytics/BranchSelector";
 import Pagination from "../../components/pagination/Pagination";
 import { OldInvoicesTab, ExportExcelModal } from "./OldInvoicesSection";
 import { printThermalReceipt } from "../../utils/thermalPrint";
+import { exportInvoiceB2BFile } from "../../hooks/useInventoryB2B";
+import { useVoidProforma } from "../../hooks/useInvoicePayments";
+import {
+  RecordPaymentModal,
+  ConvertProformaModal,
+} from "../../components/invoices/InvoicePaymentModals";
+import SendInvoiceEmailModal from "../../components/invoices/SendInvoiceEmailModal";
+import EditInvoiceModal from "../../components/invoices/EditInvoiceModal";
 import "./InvoicesPage.css";
 import {
   FileText,
@@ -23,9 +31,15 @@ import {
   X,
   Filter,
   MessageCircle,
+  Mail,
   Loader,
   RotateCcw,
   Printer,
+  CreditCard,
+  FileCheck2,
+  Ban,
+  ClipboardCheck,
+  Edit3,
 } from "lucide-react";
 
 const InvoicesPage = () => {
@@ -44,6 +58,7 @@ const InvoicesPage = () => {
   const [exportStartDate, setExportStartDate] = useState("");
   const [exportEndDate, setExportEndDate] = useState("");
   const [pdfLoadingId, setPdfLoadingId] = useState(null);
+  const [b2bLoadingId, setB2bLoadingId] = useState(null);
   const [thermalLoadingId, setThermalLoadingId] = useState(null);
   const [waLoadingId, setWaLoadingId] = useState(null);
   const [branchWaStatus, setBranchWaStatus] = useState({});
@@ -51,8 +66,16 @@ const InvoicesPage = () => {
   const [waCustomPhone, setWaCustomPhone] = useState({});
 
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [paymentModalInvoice, setPaymentModalInvoice] = useState(null);
+  const [convertModalInvoice, setConvertModalInvoice] = useState(null);
+  const [emailModalInvoice, setEmailModalInvoice] = useState(null);
+  const [editModalInvoice, setEditModalInvoice] = useState(null);
+  const voidProformaMutation = useVoidProforma();
+  const canEditInvoices =
+    user?.role === "store_owner" || user?.role === "branch_manager";
   const [selectedBranchIds, setSelectedBranchIds] = useState([]);
   const [activeTab, setActiveTab] = useState("current");
   const [pagination, setPagination] = useState({
@@ -133,6 +156,7 @@ const InvoicesPage = () => {
         : undefined,
     branch_id: !isOwner ? activeBranchId : undefined,
     search: debouncedSearchTerm || undefined,
+    status: statusFilter !== "all" ? statusFilter : undefined,
     start_date: startDate || undefined,
     end_date: endDate || undefined,
     page: pagination.currentPage,
@@ -381,6 +405,24 @@ const InvoicesPage = () => {
     }
   };
 
+  const handleB2BExport = async (invoice) => {
+    try {
+      setB2bLoadingId(invoice.id);
+      await exportInvoiceB2BFile(invoice, "json");
+      toast.success(
+        t("b2b_invoice_export_success") || "B2B transfer file downloaded",
+      );
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          t("b2b_export_failed") ||
+          "Failed to export B2B file",
+      );
+    } finally {
+      setB2bLoadingId(null);
+    }
+  };
+
   const handleThermalPrint = async (invoice) => {
     if (!invoice?.id) return;
     try {
@@ -433,6 +475,7 @@ const InvoicesPage = () => {
   };
 
   const totalRevenue = (invoices || []).reduce((acc, curr) => {
+    if (["Proforma", "Void", "Refunded"].includes(curr?.status)) return acc;
     const amount = parseFloat(curr?.total_amount) || 0;
     return acc + (isNaN(amount) ? 0 : amount);
   }, 0);
@@ -540,6 +583,50 @@ const InvoicesPage = () => {
               <Download size={18} />
               {t("export") || "Export"}
             </button>
+            <button
+              type="button"
+              className="invoices-btn invoices-btn--thermal"
+              onClick={() => navigate("/shift-summary")}
+              title={t("shift_summary_title") || "End-of-Shift Summary"}
+            >
+              <ClipboardCheck size={17} />
+              <span>{t("shift_summary_nav") || "Shift Summary"}</span>
+            </button>
+          </div>
+
+          <div className="invoices-status-bar">
+            <div className="invoices-status-pills">
+              {[
+                { id: "all", label: t("inv_filter_all") || "All" },
+                { id: "outstanding", label: t("inv_filter_outstanding") || "Unpaid / Partial" },
+                { id: "Paid", label: t("inv_status_paid") || "Paid" },
+                { id: "Partially Paid", label: t("inv_status_partially_paid") || "Partially Paid" },
+                { id: "Unpaid", label: t("inv_status_unpaid") || "Unpaid" },
+                { id: "Proforma", label: t("inv_status_proforma") || "Proforma" },
+              ].map((st) => (
+                <button
+                  key={st.id}
+                  type="button"
+                  className={`invoices-status-pill ${statusFilter === st.id ? "invoices-status-pill--active" : ""}`}
+                  onClick={() => {
+                    setStatusFilter(st.id);
+                    setPagination((p) => ({ ...p, currentPage: 1 }));
+                  }}
+                >
+                  {st.label}
+                </button>
+              ))}
+            </div>
+
+            {(invoicesData?.summary?.outstanding_balance || 0) > 0 ? (
+              <div className="invoices-outstanding-badge">
+                <span>{t("outstanding_receivables") || "Outstanding Balance"}:</span>
+                <strong>
+                  {(invoicesData.summary.outstanding_balance || 0).toFixed(3)} {t("kwd")}
+                </strong>
+                <small>({invoicesData.summary.outstanding_count})</small>
+              </div>
+            ) : null}
           </div>
 
           <div className="invoices-table-container">
@@ -550,12 +637,19 @@ const InvoicesPage = () => {
                     <th>{t("invoice_no")}</th>
                     <th>{t("date")}</th>
                     <th>{t("customer")}</th>
+                    <th>{t("status") || "Status"}</th>
                     <th>{t("total_amount")}</th>
                     <th>{t("actions")}</th>
                   </tr>
                 </thead>
                 <tbody className="invoices-table__body">
-                  {(invoices || []).map((inv) => (
+                  {(invoices || []).map((inv) => {
+                    const statusSlug = String(inv?.status || "Paid")
+                      .toLowerCase()
+                      .replace(/\s+/g, "_");
+                    const balanceDue = parseFloat(inv?.balance_due || 0);
+                    const paidAmount = parseFloat(inv?.paid_amount || 0);
+                    return (
                     <tr key={inv.id} className="invoices-row">
                       <td className="invoices-row__cell invoices-row__no" data-label={t("invoice_no")}>
                         {inv?.invoice_number || "--"}
@@ -578,13 +672,97 @@ const InvoicesPage = () => {
                       <td className="invoices-row__cell invoices-row__customer" data-label={t("customer")}>
                         {inv.customer ? inv.customer.full_name : t("unknown")}
                       </td>
+                      <td className="invoices-row__cell" data-label={t("status") || "Status"}>
+                        <span className={`inv-status-badge inv-status-badge--${statusSlug}`}>
+                          {t(`inv_status_${statusSlug}`) || inv.status || "Paid"}
+                        </span>
+                        {inv.edited_at ? (
+                          <div>
+                            <span
+                              className="invoices-row__audit-tag"
+                              title={inv.edit_reason || new Date(inv.edited_at).toLocaleString()}
+                            >
+                              {t("invoice_edited_badge") || "Edited"}
+                            </span>
+                          </div>
+                        ) : inv.recorded_at ? (
+                          <div>
+                            <span
+                              className="invoices-row__audit-tag"
+                              title={new Date(inv.recorded_at).toLocaleString()}
+                            >
+                              {t("invoice_backdated_badge") || "Backdated"}
+                            </span>
+                          </div>
+                        ) : null}
+                      </td>
                       <td className="invoices-row__cell invoices-row__amount" data-label={t("total_amount")}>
-                        {(parseFloat(inv?.total_amount) || 0).toFixed(3)}{" "}
-                        {t("kwd")}
+                        <div>
+                          {(parseFloat(inv?.total_amount) || 0).toFixed(3)}{" "}
+                          {t("kwd")}
+                        </div>
+                        {balanceDue > 0.001 ? (
+                          <small className="invoices-row__balance-due">
+                            {t("paid")}: {paidAmount.toFixed(3)} •{" "}
+                            {t("balance_due") || "Due"}: {balanceDue.toFixed(3)}
+                          </small>
+                        ) : null}
                       </td>
                       <td className="invoices-row__cell" data-label={t("actions")}>
                         <div className="invoices-actions">
+                          {canEditInvoices &&
+                            ["Paid", "Partially Paid", "Unpaid", "Proforma"].includes(
+                              inv.status || "Paid",
+                            ) && (
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--edit"
+                                onClick={() => setEditModalInvoice(inv)}
+                                title={t("edit_invoice_title") || "Edit Invoice"}
+                                aria-label={t("edit_invoice_title") || "Edit Invoice"}
+                              >
+                                <Edit3 size={15} />
+                                <span>{t("edit") || "Edit"}</span>
+                              </button>
+                            )}
+                          {(inv.status === "Unpaid" ||
+                            inv.status === "Partially Paid") && (
+                            <button
+                              type="button"
+                              className="invoices-btn invoices-btn--pay"
+                              onClick={() => setPaymentModalInvoice(inv)}
+                              title={t("record_payment") || "Record Payment"}
+                            >
+                              <CreditCard size={15} />
+                              <span>{t("record_payment_short") || "Pay"}</span>
+                            </button>
+                          )}
+                          {inv.status === "Proforma" && (
+                            <>
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--convert"
+                                onClick={() => setConvertModalInvoice(inv)}
+                                title={t("convert_proforma_title") || "Convert to Final Invoice"}
+                              >
+                                <FileCheck2 size={15} />
+                                <span>{t("convert_proforma_short") || "Convert"}</span>
+                              </button>
+                              <button
+                                type="button"
+                                className="invoices-btn invoices-btn--refund"
+                                disabled={voidProformaMutation.isPending}
+                                onClick={() => voidProformaMutation.mutate(inv.id)}
+                                title={t("cancel_proforma") || "Cancel Proforma"}
+                              >
+                                <Ban size={15} />
+                                <span>{t("cancel") || "Cancel"}</span>
+                              </button>
+                            </>
+                          )}
                           {(inv.status === "Paid" ||
+                            inv.status === "Partially Paid" ||
+                            inv.status === "Unpaid" ||
                             inv.status === "Partially Refunded") && (
                             <button
                               className="invoices-btn invoices-btn--refund"
@@ -624,6 +802,32 @@ const InvoicesPage = () => {
                             )}
                             <span>80mm</span>
                           </button>
+                          <button
+                            type="button"
+                            className="invoices-btn invoices-btn--b2b"
+                            onClick={() => handleB2BExport(inv)}
+                            disabled={b2bLoadingId === inv.id}
+                            title={t("b2b_invoice_export_title") || "Export B2B Transfer File for Buyer"}
+                          >
+                            {b2bLoadingId === inv.id ? (
+                              <Loader size={15} className="spinner" />
+                            ) : (
+                              <Download size={15} />
+                            )}
+                            <span>{t("b2b_invoice_btn") || "B2B File"}</span>
+                          </button>
+                          {inv.status !== "Void" && (
+                            <button
+                              type="button"
+                              className="invoices-btn invoices-btn--email"
+                              onClick={() => setEmailModalInvoice(inv)}
+                              title={t("send_email") || "Send Email"}
+                              aria-label={t("send_email") || "Send Email"}
+                            >
+                              <Mail size={15} />
+                              <span>{t("email_short") || "Email"}</span>
+                            </button>
+                          )}
 
                           {branchWaStatus[inv.branch_id] && (
                             <>
@@ -702,10 +906,10 @@ const InvoicesPage = () => {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                  );})}
                   {invoices.length === 0 && !loading && (
                     <tr>
-                      <td colSpan="5" className="invoices-empty">
+                      <td colSpan="6" className="invoices-empty">
                         {t("no_invoices_found")}
                       </td>
                     </tr>
@@ -713,7 +917,7 @@ const InvoicesPage = () => {
                   {invoices.length > 0 &&
                     invoices.some((inv) => waStep[inv.id] === "input") && (
                       <tr>
-                        <td colSpan="5" style={{ padding: "10px" }}>
+                        <td colSpan="6" style={{ padding: "10px" }}>
                           <div style={{ fontSize: "0.8rem", opacity: 0.7 }}>
                             {t("whatsapp_input_hint") ||
                               "Enter phone number above to send invoice via WhatsApp"}
@@ -775,6 +979,38 @@ const InvoicesPage = () => {
           onExport={handleExportExcel}
         />
       )}
+
+      {paymentModalInvoice ? (
+        <RecordPaymentModal
+          invoice={paymentModalInvoice}
+          theme={theme}
+          onClose={() => setPaymentModalInvoice(null)}
+        />
+      ) : null}
+
+      {convertModalInvoice ? (
+        <ConvertProformaModal
+          invoice={convertModalInvoice}
+          theme={theme}
+          onClose={() => setConvertModalInvoice(null)}
+        />
+      ) : null}
+
+      {emailModalInvoice ? (
+        <SendInvoiceEmailModal
+          invoice={emailModalInvoice}
+          theme={theme}
+          onClose={() => setEmailModalInvoice(null)}
+        />
+      ) : null}
+
+      {editModalInvoice ? (
+        <EditInvoiceModal
+          invoice={editModalInvoice}
+          theme={theme}
+          onClose={() => setEditModalInvoice(null)}
+        />
+      ) : null}
     </div>
   );
 };

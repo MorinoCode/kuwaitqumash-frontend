@@ -22,6 +22,7 @@ const InventoryItem = memo(
     onPrint,
     onEdit,
     theme,
+    canModify = true,
   }) => {
     const navigate = useNavigate();
     const { t, i18n } = useTranslation();
@@ -64,6 +65,19 @@ const InventoryItem = memo(
           <div className="inventory-item__info">
             <span className="inventory-item__name">
               {localizeItemName(item.item_name, i18n.language)}
+              {item.is_shared_all_branches ? (
+                <span className="inventory-item__shared-badge">
+                  {t("shared_all_branches_badge") || "Shared (All)"}
+                </span>
+              ) : Array.isArray(item.shared_branch_ids) &&
+                item.shared_branch_ids.length > 0 ? (
+                <span className="inventory-item__shared-badge">
+                  {t("shared_some_branches_badge", {
+                    count: item.shared_branch_ids.length,
+                    defaultValue: `Shared (+${item.shared_branch_ids.length})`,
+                  })}
+                </span>
+              ) : null}
             </span>
             <div className="inventory-item__meta">
               <span className="inventory-item__barcode">{item.barcode}</span>
@@ -135,20 +149,24 @@ const InventoryItem = memo(
             >
               <Printer size={16} />
             </button>
-            <button
-              className="inventory-item__action-btn"
-              onClick={handleEdit}
-              title={t("edit")}
-            >
-              <Edit size={16} />
-            </button>
-            <button
-              className="inventory-item__action-btn inventory-item__action-btn--delete"
-              onClick={handleDelete}
-              title={t("delete")}
-            >
-              <Trash2 size={16} />
-            </button>
+            {canModify ? (
+              <>
+                <button
+                  className="inventory-item__action-btn"
+                  onClick={handleEdit}
+                  title={t("edit")}
+                >
+                  <Edit size={16} />
+                </button>
+                <button
+                  className="inventory-item__action-btn inventory-item__action-btn--delete"
+                  onClick={handleDelete}
+                  title={t("delete")}
+                >
+                  <Trash2 size={16} />
+                </button>
+              </>
+            ) : null}
           </div>
         </td>
       </tr>

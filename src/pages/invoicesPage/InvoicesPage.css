@@ -290,6 +290,45 @@ html[dir="rtl"] .invoices-table { text-align: right; }
     background: #0f8a7e;
     color: #fff;
 }
+.invoices-btn--b2b {
+    background: rgba(56, 189, 248, 0.14);
+    color: #38bdf8;
+}
+.invoices-btn--b2b:hover:not(:disabled) {
+    background: #0284c7;
+    color: #fff;
+}
+.invoices-btn--email {
+    background: rgba(99, 102, 241, 0.15);
+    color: #818cf8;
+    opacity: 0.92;
+}
+.invoices-btn--email:hover:not(:disabled) {
+    background: #6366f1;
+    color: #fff;
+}
+.invoices-btn--email-send {
+    background: #6366f1;
+    color: #fff;
+    opacity: 1;
+}
+.invoices-btn--email-send:hover:not(:disabled) {
+    background: #4f46e5;
+    color: #fff;
+}
+.inv-email-save-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    opacity: 0.9;
+}
+.inv-email-save-toggle input {
+    width: 16px;
+    height: 16px;
+    accent-color: #6366f1;
+}
 .invoices-btn--refund {
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;
@@ -715,4 +754,120 @@ html[dir="rtl"] .invoices-table { text-align: right; }
     .invoices-empty::before {
         content: none;
     }
+}
+
+
+.invoices-status-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.invoices-status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.invoices-status-pill {
+    padding: 0.38rem 0.8rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(148, 163, 184, 0.32);
+    background: transparent;
+    color: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.invoices-status-pill--active {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.invoices-outstanding-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.9rem;
+    border-radius: 9999px;
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid rgba(245, 158, 11, 0.38);
+    color: #f59e0b;
+    font-size: 0.84rem;
+}
+
+.inv-status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.inv-status-badge--paid {
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.inv-status-badge--partially_paid {
+    background: rgba(245, 158, 11, 0.16);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.38);
+}
+
+.inv-status-badge--unpaid {
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.inv-status-badge--proforma {
+    background: rgba(56, 189, 248, 0.15);
+    color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+}
+
+.inv-status-badge--refunded,
+.inv-status-badge--partially_refunded,
+.inv-status-badge--void {
+    background: rgba(148, 163, 184, 0.16);
+    color: #94a3b8;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.invoices-row__balance-due {
+    display: block;
+    margin-top: 0.18rem;
+    font-size: 0.74rem;
+    color: #f59e0b;
+    white-space: nowrap;
+}
+
+.invoices-btn--pay {
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+}
+
+.invoices-btn--pay:hover:not(:disabled) {
+    background: #10b981;
+    color: #fff;
+}
+
+.invoices-btn--convert {
+    background: rgba(56, 189, 248, 0.16);
+    color: #38bdf8;
+}
+
+.invoices-btn--convert:hover:not(:disabled) {
+    background: #0284c7;
+    color: #fff;
 }

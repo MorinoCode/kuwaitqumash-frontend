@@ -9,6 +9,8 @@ export const useInvoices = (filters = {}, options = {}) => {
   if (filters.branch_ids) queryParams.append("branch_ids", filters.branch_ids);
   if (filters.branch_id) queryParams.append("branch_id", filters.branch_id);
   if (filters.search) queryParams.append("search", filters.search);
+  if (filters.status && filters.status !== "all" && filters.status !== "All")
+    queryParams.append("status", filters.status);
   if (filters.start_date) queryParams.append("start_date", filters.start_date);
   if (filters.end_date) queryParams.append("end_date", filters.end_date);
   if (filters.date) queryParams.append("date", filters.date);

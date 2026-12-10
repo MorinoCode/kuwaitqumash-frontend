@@ -32,6 +32,14 @@ import {
   useDeleteInventoryItem,
 } from "../../hooks/useInventory";
 import { useBranches } from "../../hooks/useBranches";
+import {
+  useBranchesDirectory,
+  useStockTransfers,
+} from "../../hooks/useStockTransfers";
+import StockTransferModal from "../../components/inventory/StockTransferModal";
+import StockTransfersPanel from "../../components/inventory/StockTransfersPanel";
+import ImportInventoryModal from "../../components/inventory/ImportInventoryModal";
+import { exportInventoryFile } from "../../hooks/useInventoryB2B";
 import "./InventoryPage.css";
 import {
   Plus,
@@ -42,6 +50,9 @@ import {
   Gem,
   Trash2,
   Edit,
+  ArrowRightLeft,
+  Upload,
+  Download,
 } from "lucide-react";
 import BranchSelector from "../../components/analytics/BranchSelector";
 import { useDebouncedValue } from "../../hooks/useDebouncedValue";
@@ -120,9 +131,51 @@ const InventoryPage = () => {
   }, [inventoryData]);
 
   const deleteItemMutation = useDeleteInventoryItem();
+  const { data: branchesDirectory = [] } = useBranchesDirectory(true);
+  const hasMultipleBranches = branchesDirectory.length > 1;
+  const { data: pendingTransfersData } = useStockTransfers(
+    {
+      status: "pending",
+      direction: isOwner ? "all" : "incoming",
+      limit: 1,
+    },
+    hasMultipleBranches,
+  );
+  const pendingTransferCount =
+    pendingTransfersData?.pagination?.totalItems || 0;
 
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [itemToEdit, setItemToEdit] = useState(null);
+  const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
+  const [isImportModalOpen, setIsImportModalOpen] = useState(false);
+  const [isExportingB2B, setIsExportingB2B] = useState(false);
+
+  const handleExportInventory = async (format) => {
+    try {
+      setIsExportingB2B(true);
+      await exportInventoryFile({
+        format,
+        branchId:
+          isOwner && selectedBranchIds.length === 1
+            ? selectedBranchIds[0]
+            : !isOwner
+              ? activeBranchId
+              : null,
+        includeCost: false,
+      });
+      toast.success(
+        t("b2b_export_success") || "Inventory export downloaded",
+      );
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+          t("b2b_export_failed") ||
+          "Failed to export inventory",
+      );
+    } finally {
+      setIsExportingB2B(false);
+    }
+  };
 
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
   const [printItem, setPrintItem] = useState(null);
@@ -337,14 +390,40 @@ const InventoryPage = () => {
         </div>
 
         <div className="inventory-page__actions">
-          {(
+          {hasMultipleBranches ? (
             <button
-              className="inventory-btn inventory-btn--primary"
-              onClick={() => setIsAddModalOpen(true)}
+              type="button"
+              className="inventory-btn inventory-btn--secondary"
+              onClick={() => setIsTransferModalOpen(true)}
             >
-              <Plus size={18} /> <span>{t("add_item")}</span>
+              <ArrowRightLeft size={17} />{" "}
+              <span>{t("transfer_stock") || "Transfer Stock"}</span>
             </button>
-          )}
+          ) : null}
+          <button
+            type="button"
+            className="inventory-btn inventory-btn--secondary"
+            onClick={() => setIsImportModalOpen(true)}
+          >
+            <Upload size={16} />{" "}
+            <span>{t("b2b_import_btn") || "Import B2B"}</span>
+          </button>
+          <button
+            type="button"
+            className="inventory-btn inventory-btn--secondary"
+            disabled={isExportingB2B}
+            onClick={() => handleExportInventory("json")}
+            title={t("b2b_export_json_title") || "Export B2B JSON"}
+          >
+            <Download size={16} />{" "}
+            <span>{t("b2b_export_btn") || "Export"}</span>
+          </button>
+          <button
+            className="inventory-btn inventory-btn--primary"
+            onClick={() => setIsAddModalOpen(true)}
+          >
+            <Plus size={18} /> <span>{t("add_item")}</span>
+          </button>
         </div>
       </header>
 
@@ -363,10 +442,44 @@ const InventoryPage = () => {
         >
           {t("sold_out_items")}
         </button>
-
+        {hasMultipleBranches ? (
+          <button
+            type="button"
+            className={`inventory-tabs__tab ${inventoryTab === "transfers" ? "inventory-tabs__tab--active" : ""}`}
+            onClick={() => handleTabChange("transfers")}
+          >
+            {t("stock_transfers") || "Transfers"}
+            {pendingTransferCount > 0 ? (
+              <span
+                style={{
+                  marginInlineStart: "0.45rem",
+                  padding: "0.08rem 0.42rem",
+                  borderRadius: "9999px",
+                  fontSize: "0.72rem",
+                  background: "rgba(245, 158, 11, 0.22)",
+                  color: "#f59e0b",
+                  fontWeight: 700,
+                }}
+              >
+                {pendingTransferCount}
+              </span>
+            ) : null}
+          </button>
+        ) : null}
       </div>
 
-      {(
+      {inventoryTab === "transfers" ? (
+        <StockTransfersPanel
+          theme={theme}
+          activeBranchId={
+            isOwner && selectedBranchIds.length === 1
+              ? selectedBranchIds[0]
+              : activeBranchId
+          }
+          onOpenNewTransfer={() => setIsTransferModalOpen(true)}
+          canCreateTransfer={hasMultipleBranches}
+        />
+      ) : (
         <>
           <div className="inventory-controls">
             <div className="inventory-controls__top">
@@ -497,6 +610,10 @@ const InventoryPage = () => {
                       onPrint={handlePrintRequest}
                       onEdit={handleEditItem}
                       theme={theme}
+                      canModify={
+                        user?.role === "store_owner" ||
+                        Number(item.branch_id) === Number(user?.branch_id)
+                      }
                     />
                   ))}
                 </tbody>
@@ -642,7 +759,7 @@ const InventoryPage = () => {
         </>
       )}
 
-      {!loading && pagination.totalPages > 1 && (
+      {inventoryTab !== "transfers" && !loading && pagination.totalPages > 1 && (
         <Pagination
           currentPage={pagination.currentPage}
           totalPages={pagination.totalPages}
@@ -661,6 +778,28 @@ const InventoryPage = () => {
         onSuccess={handleAddItemSuccess}
         activeBranchId={activeBranchId}
         itemToEdit={itemToEdit}
+      />
+
+      <StockTransferModal
+        isOpen={isTransferModalOpen}
+        onClose={() => setIsTransferModalOpen(false)}
+        onSuccess={() => {
+          handleTabChange("transfers");
+        }}
+        activeBranchId={activeBranchId}
+      />
+
+      <ImportInventoryModal
+        isOpen={isImportModalOpen}
+        onClose={() => setIsImportModalOpen(false)}
+        onSuccess={() => {
+          handleTabChange("in_stock");
+        }}
+        activeBranchId={
+          isOwner && selectedBranchIds.length === 1
+            ? selectedBranchIds[0]
+            : activeBranchId
+        }
       />
 
       {isPrintModalOpen && printItem && (

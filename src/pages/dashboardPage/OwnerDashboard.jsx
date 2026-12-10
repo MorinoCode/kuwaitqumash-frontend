@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from "react";
+import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { Eye, EyeOff, RefreshCw, AlertCircle, DollarSign, TrendingUp, Scale, ShoppingCart, Users, Store, Check, Trash2, Sparkles, CreditCard, AlertTriangle } from "lucide-react";
 import { useTheme } from "../../context/ThemeContext";
@@ -440,15 +441,25 @@ const OwnerDashboard = () => {
             </span>
           )}
         </div>
-        <button
-          className={`dashboard-header__refresh-btn dashboard-header__refresh-btn--${theme}`}
-          onClick={refresh}
-          disabled={isRefetching}
-          title={t("refresh")}
-        >
-          <RefreshCw size={18} className={isRefetching ? "spinning" : ""} />
-          {t("refresh")}
-        </button>
+        <div className="dashboard-header__actions">
+          <Link
+            to="/financial-reports"
+            className={`dashboard-header__refresh-btn dashboard-header__secondary-btn dashboard-header__refresh-btn--${theme}`}
+            title={t("fin_shortcut_dashboard")}
+          >
+            <Scale size={18} />
+            {t("fin_shortcut_dashboard")}
+          </Link>
+          <button
+            className={`dashboard-header__refresh-btn dashboard-header__refresh-btn--${theme}`}
+            onClick={refresh}
+            disabled={isRefetching}
+            title={t("refresh")}
+          >
+            <RefreshCw size={18} className={isRefetching ? "spinning" : ""} />
+            {t("refresh")}
+          </button>
+        </div>
       </div>
 
       <DateRangePicker

@@ -1,0 +1,227 @@
+.transfers-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.transfers-panel__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.transfers-panel__filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.transfers-panel__pill {
+    padding: 0.4rem 0.85rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.transfers-panel__pill--active {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.transfers-panel__right {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    flex-wrap: wrap;
+}
+
+.transfers-panel__select {
+    padding: 0.45rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+}
+
+.transfers-panel--dark .transfers-panel__select option {
+    background: #18181b;
+    color: #f8fafc;
+}
+
+.transfers-panel__empty {
+    padding: 2.5rem 1rem;
+    text-align: center;
+    opacity: 0.7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.transfers-panel__list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.transfer-card {
+    border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    padding: 1rem 1.15rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    background: rgba(148, 163, 184, 0.04);
+}
+
+.transfer-card__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+}
+
+.transfer-card__id-group {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.transfer-card__number {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.transfer-card__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.18rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+}
+
+.transfer-card__status--pending {
+    background: rgba(245, 158, 11, 0.16);
+    color: #f59e0b;
+    border: 1px solid rgba(245, 158, 11, 0.35);
+}
+
+.transfer-card__status--received {
+    background: rgba(16, 185, 129, 0.16);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.transfer-card__status--cancelled {
+    background: rgba(239, 68, 68, 0.14);
+    color: #ef4444;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.transfer-card__route {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.9rem;
+}
+
+.transfer-card__arrow {
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.transfer-card__items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.55rem 0.75rem;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.06);
+}
+
+.transfer-card__item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+}
+
+.transfer-card__sku {
+    font-family: monospace;
+    opacity: 0.7;
+    font-size: 0.78rem;
+}
+
+.transfer-card__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.transfer-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.82rem;
+    opacity: 0.8;
+}
+
+.transfer-card__actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.transfer-card__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+}
+
+.transfer-card__btn--receive {
+    background: rgba(16, 185, 129, 0.16);
+    border-color: #10b981;
+    color: #10b981;
+}
+
+.transfer-card__btn--receive:hover {
+    background: rgba(16, 185, 129, 0.25);
+}
+
+.transfer-card__btn--cancel {
+    background: rgba(239, 68, 68, 0.12);
+    border-color: rgba(239, 68, 68, 0.45);
+    color: #ef4444;
+}
+
+.transfer-card__btn--cancel:hover {
+    background: rgba(239, 68, 68, 0.22);
+}
+
+.transfer-card__btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}

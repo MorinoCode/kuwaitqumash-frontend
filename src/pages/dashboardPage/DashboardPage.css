@@ -139,6 +139,17 @@
   color: var(--text-muted-light);
 }
 
+.dashboard-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-header__secondary-btn {
+  text-decoration: none;
+}
+
 .dashboard-header__refresh-btn {
   display: flex;
   align-items: center;
@@ -1578,6 +1589,10 @@
 
   .dashboard-header__title h1 {
     font-size: 24px;
+  }
+
+  .dashboard-header__actions {
+    width: 100%;
   }
 
   .dashboard-header__refresh-btn {

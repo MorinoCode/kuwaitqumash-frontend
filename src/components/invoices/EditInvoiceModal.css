@@ -1,0 +1,341 @@
+.edit-inv-modal {
+  max-width: 780px !important;
+  width: 95% !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.edit-inv-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 40px;
+}
+
+.edit-inv-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+
+.edit-inv-row-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.edit-inv-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.edit-inv-field input,
+.edit-inv-field select {
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.edit-inv-section {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.edit-inv-section__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.edit-inv-section__head h4 {
+  margin: 0;
+  font-size: 0.92rem;
+}
+
+.edit-inv-add-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  background: rgba(148, 163, 184, 0.07);
+}
+
+.edit-inv-add-wrap input {
+  background: transparent;
+  border: none;
+  color: inherit;
+  outline: none;
+  font-size: 0.85rem;
+  width: 170px;
+}
+
+.edit-inv-dropdown {
+  position: absolute;
+  top: calc(100% + 4px);
+  inset-inline-end: 0;
+  min-width: 260px;
+  background: #111827;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.4);
+  z-index: 50;
+  overflow: hidden;
+}
+
+.invoices-modal--light .edit-inv-dropdown {
+  background: #fff;
+}
+
+.edit-inv-dropdown button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+  font-size: 0.84rem;
+}
+
+.edit-inv-dropdown button:hover {
+  background: rgba(45, 212, 191, 0.16);
+}
+
+.edit-inv-items,
+.edit-inv-payments {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-inv-item-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.8fr) repeat(4, minmax(66px, 0.8fr)) 74px 32px;
+  gap: 8px;
+  align-items: end;
+  padding: 8px;
+  border-radius: 9px;
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.edit-inv-item-name {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.84rem;
+}
+
+.edit-inv-item-name small {
+  opacity: 0.6;
+  font-size: 0.72rem;
+}
+
+.edit-inv-item-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.edit-inv-item-row label small {
+  font-size: 0.7rem;
+  opacity: 0.7;
+}
+
+.edit-inv-item-row input {
+  width: 100%;
+  padding: 6px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 0.84rem;
+}
+
+.edit-inv-line-total {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #2dd4bf;
+  padding-bottom: 6px;
+  text-align: end;
+}
+
+.edit-inv-del-btn {
+  height: 32px;
+  width: 32px;
+  border-radius: 7px;
+  border: none;
+  background: rgba(239, 68, 68, 0.14);
+  color: #ef4444;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.edit-inv-del-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.edit-inv-pay-tools {
+  display: flex;
+  gap: 6px;
+}
+
+.edit-inv-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  border-radius: 7px;
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  background: rgba(45, 212, 191, 0.14);
+  color: #2dd4bf;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.edit-inv-pay-row {
+  display: grid;
+  grid-template-columns: 140px 120px 1fr 32px;
+  gap: 8px;
+  align-items: center;
+}
+
+.edit-inv-pay-row select,
+.edit-inv-pay-row input {
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.08);
+  color: inherit;
+  font-size: 0.86rem;
+}
+
+.edit-inv-muted {
+  margin: 0;
+  font-size: 0.82rem;
+  opacity: 0.7;
+}
+
+.edit-inv-summary {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(45, 212, 191, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  font-size: 0.88rem;
+}
+
+.edit-inv-summary div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.edit-inv-history {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(148, 163, 184, 0.08);
+  font-size: 0.78rem;
+}
+
+.edit-inv-history h5 {
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+}
+
+.edit-inv-history ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.edit-inv-history li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  opacity: 0.85;
+}
+
+.edit-inv-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.invoices-btn--save-edit {
+  background: #0d9488;
+  color: #fff;
+  opacity: 1;
+}
+
+.invoices-btn--save-edit:hover:not(:disabled) {
+  background: #0f766e;
+  color: #fff;
+}
+
+.invoices-btn--edit {
+  background: rgba(245, 158, 11, 0.16);
+  color: #f59e0b;
+  opacity: 0.92;
+}
+
+.invoices-btn--edit:hover:not(:disabled) {
+  background: #d97706;
+  color: #fff;
+}
+
+.invoices-row__audit-tag {
+  display: inline-block;
+  margin-top: 3px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: rgba(245, 158, 11, 0.18);
+  color: #f59e0b;
+}
+
+@media (max-width: 720px) {
+  .edit-inv-item-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .edit-inv-pay-row {
+    grid-template-columns: 1fr 1fr;
+  }
+}

@@ -32,6 +32,9 @@ vi.mock("./pages/invoicesPage/InvoicesPage", () => stub("invoices"));
 vi.mock("./pages/refundPage/RefundPage", () => stub("refund"));
 vi.mock("./pages/refundsPage/RefundsPage", () => stub("refunds"));
 vi.mock("./pages/contactPage/ContactPage", () => stub("contact"));
+vi.mock("./pages/financialReportsPage/FinancialReportsPage", () =>
+  stub("financial-reports"),
+);
 vi.mock("./components/layout/mainLayout/MainLayout", async () => {
   const { Outlet } = await import("react-router-dom");
   return {
@@ -93,6 +96,26 @@ describe("App", () => {
     window.history.pushState({}, "", "/manage");
     render(<App />);
     await waitFor(() => expect(screen.getByTestId("manage")).toBeInTheDocument());
+    window.history.pushState({}, "", "/");
+  });
+
+  it("allows store_owner and branch_manager to open /financial-reports and redirects sales_man", async () => {
+    api.get.mockResolvedValue({ data: { data: { id: 1, username: "owner", role: "store_owner", branch_id: 1 } } });
+    window.history.pushState({}, "", "/financial-reports");
+    const ownerView = render(<App />);
+    await waitFor(() => expect(screen.getByTestId("financial-reports")).toBeInTheDocument());
+    ownerView.unmount();
+
+    api.get.mockResolvedValue({ data: { data: { id: 3, username: "mgr", role: "branch_manager", branch_id: 1 } } });
+    window.history.pushState({}, "", "/financial-reports");
+    const managerView = render(<App />);
+    await waitFor(() => expect(screen.getByTestId("financial-reports")).toBeInTheDocument());
+    managerView.unmount();
+
+    api.get.mockResolvedValue({ data: { data: { id: 2, username: "rep", role: "sales_man", branch_id: 1 } } });
+    window.history.pushState({}, "", "/financial-reports");
+    render(<App />);
+    await waitFor(() => expect(screen.getByTestId("main")).toBeInTheDocument());
     window.history.pushState({}, "", "/");
   });
 });

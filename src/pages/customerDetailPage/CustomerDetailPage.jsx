@@ -10,7 +10,10 @@ import {
   useCustomer,
   useUpdateCustomer,
   useDeleteCustomer,
+  useCustomerTags,
+  useCreateCustomerTag,
 } from "../../hooks/useCustomers";
+import CustomerTagPicker from "../../components/customers/CustomerTagPicker";
 import "./CustomerDetailPage.css";
 import {
   User,
@@ -20,6 +23,7 @@ import {
   ShoppingBag,
   Download,
   Phone,
+  Mail,
   Edit,
   Trash2,
   X,
@@ -31,10 +35,12 @@ import {
 const emptyForm = {
   full_name: "",
   phone: "",
+  email: "",
   gender: "M",
   address: "",
   type: "Regular",
   notes: "",
+  tag_ids: [],
 };
 
 const CustomerDetailsPage = () => {
@@ -49,6 +55,8 @@ const CustomerDetailsPage = () => {
   const { data: customerData, isLoading: loading, refetch } = useCustomer(id);
   const updateCustomerMutation = useUpdateCustomer();
   const deleteCustomerMutation = useDeleteCustomer();
+  const { data: availableTags = [] } = useCustomerTags();
+  const createTagMutation = useCreateCustomerTag();
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [pdfLoadingId, setPdfLoadingId] = useState(null);
@@ -95,10 +103,15 @@ const CustomerDetailsPage = () => {
       setFormData({
         full_name: data.customer.full_name || "",
         phone: data.customer.phone || "",
+        email: data.customer.email || "",
         gender: data.customer.gender || "M",
         address: data.customer.address || "",
         type: data.customer.type || "Regular",
         notes: data.customer.notes || "",
+        tag_ids: Array.isArray(data.customer.tags)
+          ? data.customer.tags.map((tag) => Number(tag.id))
+          : [],
+        pending_tag: null,
       });
     }
   }, [data]);
@@ -125,10 +138,13 @@ const CustomerDetailsPage = () => {
     const payload = {
       full_name: formData.full_name.trim().substring(0, 255),
       phone: normalizeToLatinDigits(formData.phone || "").trim().substring(0, 50),
+      email: formData.email ? formData.email.trim().toLowerCase().substring(0, 255) : "",
       gender: formData.gender || "M",
       type: formData.type || "Regular",
       address: formData.address ? formData.address.trim().substring(0, 500) : "",
       notes: formData.notes ? formData.notes.trim().substring(0, 2000) : "",
+      tag_ids: Array.isArray(formData.tag_ids) ? formData.tag_ids : [],
+      pending_tag: formData.pending_tag || null,
     };
 
     if (activeBranchId) payload.branch_id = activeBranchId;
@@ -247,6 +263,31 @@ const CustomerDetailsPage = () => {
           >
             {customer.type}
           </span>
+          {Array.isArray(customer.tags) && customer.tags.length > 0 ? (
+            <div className="customer-tag-badges">
+              {customer.tags.map((tag) => {
+                const safeColor = /^#[0-9A-Fa-f]{6}$/.test(tag.color || "")
+                  ? tag.color
+                  : "#0ea5e9";
+                return (
+                  <span
+                    key={tag.id}
+                    className="customer-tag-badge"
+                    style={{
+                      borderColor: `${safeColor}66`,
+                      backgroundColor: `${safeColor}20`,
+                    }}
+                  >
+                    <span
+                      className="customer-tag-badge__dot"
+                      style={{ backgroundColor: safeColor }}
+                    />
+                    {tag.name}
+                  </span>
+                );
+              })}
+            </div>
+          ) : null}
         </div>
         <div className="customer-details__actions">
           <button
@@ -284,6 +325,13 @@ const CustomerDetailsPage = () => {
                   <span className="customer-profile__label">{t("phone")}:</span>
                   <span className="customer-profile__value">
                     {customer.phone}
+                  </span>
+                </div>
+                <div className="customer-profile__info-item">
+                  <Mail size={14} className="customer-profile__icon" />
+                  <span className="customer-profile__label">{t("email") || "Email"}:</span>
+                  <span className="customer-profile__value" dir="ltr">
+                    {customer.email || "-"}
                   </span>
                 </div>
                 <div className="customer-profile__info-item">
@@ -545,6 +593,17 @@ const CustomerDetailsPage = () => {
 
               <input
                 className="customers-form__input"
+                type="email"
+                dir="ltr"
+                placeholder={t("email_optional") || "Email (optional)"}
+                value={formData.email || ""}
+                onChange={(e) =>
+                  setFormData({ ...formData, email: e.target.value })
+                }
+              />
+
+              <input
+                className="customers-form__input"
                 placeholder={t("address")}
                 value={formData.address}
                 onChange={(e) =>
@@ -565,6 +624,22 @@ const CustomerDetailsPage = () => {
                   {t("wholesaler_customer", "Wholesaler")}
                 </option>
               </select>
+
+              <CustomerTagPicker
+                tags={availableTags}
+                selectedTagIds={formData.tag_ids || []}
+                onChange={(nextTagIds) =>
+                  setFormData((prev) => ({ ...prev, tag_ids: nextTagIds }))
+                }
+                onPendingTagChange={(pending) =>
+                  setFormData((prev) => ({ ...prev, pending_tag: pending }))
+                }
+                onCreateTag={(tagPayload) =>
+                  createTagMutation.mutateAsync(tagPayload)
+                }
+                isCreating={createTagMutation.isPending}
+                theme={theme}
+              />
 
               <textarea
                 className="customers-form__input customers-form__input--textarea"

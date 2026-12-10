@@ -31,15 +31,22 @@ describe("useCustomers", () => {
     expect(api.get).toHaveBeenCalledWith("/customers");
   });
 
-  it("builds the query string from filters", async () => {
+  it("builds the query string from filters including type and tag_ids", async () => {
     api.get.mockResolvedValue({ data: { data: [] } });
     const { result } = renderHookWithQuery(() =>
-      useCustomers({ search: "sara", branch_id: 2, page: 3, limit: 10 }),
+      useCustomers({
+        search: "sara",
+        branch_id: 2,
+        type: "VIP",
+        tag_ids: [3, 5],
+        page: 3,
+        limit: 10,
+      }),
     );
 
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
     expect(api.get.mock.calls[0][0]).toBe(
-      "/customers?search=sara&branch_id=2&page=3&limit=10",
+      "/customers?search=sara&branch_id=2&type=VIP&tag_ids=3%2C5&page=3&limit=10",
     );
   });
 });

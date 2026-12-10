@@ -1,6 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { X, User } from 'lucide-react';
+import CustomerTagPicker from '../customers/CustomerTagPicker';
 
 const CustomerFormModal = ({
     isOpen,
@@ -9,7 +10,10 @@ const CustomerFormModal = ({
     onClose,
     onSubmit,
     isSaving,
-    theme
+    theme,
+    availableTags = null,
+    onCreateTag = null,
+    isCreatingTag = false,
 }) => {
     const { t } = useTranslation();
 
@@ -63,6 +67,15 @@ const CustomerFormModal = ({
 
                     <input
                         className="customer-form__input"
+                        type="email"
+                        placeholder={t('email_optional') || 'Email (optional)'}
+                        value={formData.email || ''}
+                        onChange={e => setFormData({...formData, email: e.target.value})}
+                        aria-label={t('email_optional') || 'Email (optional)'}
+                    />
+
+                    <input
+                        className="customer-form__input"
                         placeholder={t('address')}
                         value={formData.address}
                         onChange={e => setFormData({...formData, address: e.target.value})}
@@ -79,6 +92,22 @@ const CustomerFormModal = ({
                         <option value="VIP">VIP</option>
                         <option value="Wholesaler">{t('wholesaler_customer', 'Wholesaler')}</option>
                     </select>
+
+                    {Array.isArray(availableTags) ? (
+                        <CustomerTagPicker
+                            tags={availableTags}
+                            selectedTagIds={formData.tag_ids || []}
+                            onChange={(nextTagIds) =>
+                                setFormData((prev) => ({ ...prev, tag_ids: nextTagIds }))
+                            }
+                            onPendingTagChange={(pending) =>
+                                setFormData((prev) => ({ ...prev, pending_tag: pending }))
+                            }
+                            onCreateTag={onCreateTag}
+                            isCreating={isCreatingTag}
+                            theme={theme}
+                        />
+                    ) : null}
 
                     <textarea
                         className="customer-form__input customer-form__input--textarea"

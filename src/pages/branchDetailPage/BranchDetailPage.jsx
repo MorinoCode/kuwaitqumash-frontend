@@ -10,6 +10,7 @@ import {
   useBranches,
   useUpdateBranch,
 } from "../../hooks/useBranches";
+import { useCustomerTags } from "../../hooks/useCustomers";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "../../config/queryClient";
 import useTenantStore from "../../store/tenantStore";
@@ -63,8 +64,12 @@ export default function BranchDetailPage() {
     whatsapp_invoice_enabled: false,
     whatsapp_invoice_to_store_enabled: false,
     whatsapp_invoice_to_store_phone: "",
+    email_invoice_enabled: false,
+    email_invoice_to_store_enabled: false,
+    email_invoice_to_store_address: "",
   });
   const [saving, setSaving] = useState(false);
+  const [emailStatus, setEmailStatus] = useState(null);
 
   const [waStatus, setWaStatus] = useState(null);
   const [qrDataUrl, setQrDataUrl] = useState(null);
@@ -74,10 +79,51 @@ export default function BranchDetailPage() {
 
   const [bulkSegment, setBulkSegment] = useState("all");
   const [bulkBranchId, setBulkBranchId] = useState(id || "");
+  const [bulkTagIds, setBulkTagIds] = useState([]);
+  const [bulkPreview, setBulkPreview] = useState(null);
+  const [bulkPreviewLoading, setBulkPreviewLoading] = useState(false);
   const [bulkMessage, setBulkMessage] = useState("");
   const [bulkSending, setBulkSending] = useState(false);
 
   const isOwner = user?.role === "store_owner";
+  const { data: customerTags = [] } = useCustomerTags(
+    isOwner ? bulkBranchId || null : null,
+  );
+
+  useEffect(() => {
+    if (!isOwner || activeTab !== TAB_BULK) return;
+    if (bulkSegment === "by_tags" && bulkTagIds.length === 0) {
+      setBulkPreview({ total_matched: 0, reachable_count: 0 });
+      return;
+    }
+
+    let cancelled = false;
+    const controller = new AbortController();
+    const timer = setTimeout(async () => {
+      try {
+        setBulkPreviewLoading(true);
+        const params = new URLSearchParams({ segment: bulkSegment });
+        if (bulkBranchId) params.set("branch_id", String(bulkBranchId));
+        if (bulkTagIds.length > 0) params.set("tag_ids", bulkTagIds.join(","));
+        const res = await api.get(`/whatsapp/bulk/preview?${params.toString()}`, {
+          signal: controller.signal,
+        });
+        if (!cancelled) {
+          setBulkPreview(res.data?.data || { total_matched: 0, reachable_count: 0 });
+        }
+      } catch {
+        if (!cancelled) setBulkPreview(null);
+      } finally {
+        if (!cancelled) setBulkPreviewLoading(false);
+      }
+    }, 200);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [isOwner, activeTab, bulkSegment, bulkBranchId, bulkTagIds]);
   const isManager = user?.role === "branch_manager";
   const ownBranch =
     user?.branch_id != null && String(user.branch_id) === String(id);
@@ -96,9 +142,29 @@ export default function BranchDetailPage() {
           !!branch.whatsapp_invoice_to_store_enabled,
         whatsapp_invoice_to_store_phone:
           branch.whatsapp_invoice_to_store_phone || "",
+        email_invoice_enabled: !!branch.email_invoice_enabled,
+        email_invoice_to_store_enabled: !!branch.email_invoice_to_store_enabled,
+        email_invoice_to_store_address:
+          branch.email_invoice_to_store_address || "",
       });
     }
   }, [branch]);
+
+  useEffect(() => {
+    if (!isOwner && !isManager) return;
+    let active = true;
+    api
+      .get("/sales/email-status")
+      .then((res) => {
+        if (active) setEmailStatus(res.data?.data || { configured: false, provider: null });
+      })
+      .catch(() => {
+        if (active) setEmailStatus({ configured: false, provider: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [isOwner, isManager]);
 
   const fetchWaStatus = useCallback(async () => {
     try {
@@ -154,6 +220,23 @@ export default function BranchDetailPage() {
             form.whatsapp_invoice_to_store_enabled,
           whatsapp_invoice_to_store_phone:
             form.whatsapp_invoice_to_store_phone.trim() || null,
+        },
+      });
+      refetchBranch();
+    } catch { void 0; } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleSaveEmailReceive = async () => {
+    setSaving(true);
+    try {
+      await updateBranchMutation.mutateAsync({
+        id,
+        data: {
+          email_invoice_to_store_enabled: form.email_invoice_to_store_enabled,
+          email_invoice_to_store_address:
+            form.email_invoice_to_store_address.trim().toLowerCase() || null,
         },
       });
       refetchBranch();
@@ -364,6 +447,12 @@ export default function BranchDetailPage() {
       toast.error(t("message_required") || "Message is required");
       return;
     }
+    if (bulkSegment === "by_tags" && bulkTagIds.length === 0) {
+      toast.error(
+        t("select_at_least_one_tag") || "Please select at least one tag",
+      );
+      return;
+    }
     setBulkSending(true);
     try {
       const payload = {
@@ -374,6 +463,9 @@ export default function BranchDetailPage() {
       const branchIdToUse = bulkBranchId ? parseInt(bulkBranchId, 10) : null;
       if (branchIdToUse && Number.isFinite(branchIdToUse)) {
         payload.branch_id = branchIdToUse;
+      }
+      if (bulkTagIds.length > 0) {
+        payload.tag_ids = bulkTagIds;
       }
       const res = await api.post("/whatsapp/bulk", payload);
       toast.success(
@@ -407,6 +499,9 @@ export default function BranchDetailPage() {
   const receiveActive =
     !!branch.whatsapp_invoice_to_store_enabled &&
     !!(branch.whatsapp_invoice_to_store_phone || "").trim();
+  const emailReceiveActive =
+    !!branch.email_invoice_to_store_enabled &&
+    !!(branch.email_invoice_to_store_address || "").trim();
 
   return (
     <div
@@ -525,6 +620,22 @@ export default function BranchDetailPage() {
                       />
                       <span>{t("send_invoice_whatsapp")}</span>
                     </label>
+                    <label className="branch-detail__toggle">
+                      <input
+                        type="checkbox"
+                        checked={form.email_invoice_enabled}
+                        onChange={(e) =>
+                          setForm((f) => ({
+                            ...f,
+                            email_invoice_enabled: e.target.checked,
+                          }))
+                        }
+                      />
+                      <span>
+                        {t("auto_email_customer_invoice") ||
+                          "Auto-email invoice PDF to customers with an email address"}
+                      </span>
+                    </label>
                     <button
                       type="button"
                       className="branch-detail__btn branch-detail__btn--primary"
@@ -537,6 +648,7 @@ export default function BranchDetailPage() {
                             data: {
                               whatsapp_invoice_enabled:
                                 form.whatsapp_invoice_enabled,
+                              email_invoice_enabled: form.email_invoice_enabled,
                             },
                           });
                           refetchBranch();
@@ -599,6 +711,11 @@ export default function BranchDetailPage() {
                             !!branch.whatsapp_invoice_to_store_enabled,
                           whatsapp_invoice_to_store_phone:
                             branch.whatsapp_invoice_to_store_phone || "",
+                          email_invoice_enabled: !!branch.email_invoice_enabled,
+                          email_invoice_to_store_enabled:
+                            !!branch.email_invoice_to_store_enabled,
+                          email_invoice_to_store_address:
+                            branch.email_invoice_to_store_address || "",
                         });
                       }
                     }}
@@ -636,9 +753,12 @@ export default function BranchDetailPage() {
             saving={saving}
             setSaving={setSaving}
             receiveActive={receiveActive}
+            emailReceiveActive={emailReceiveActive}
+            emailStatus={emailStatus}
             updateBranchMutation={updateBranchMutation}
             refetchBranch={refetchBranch}
             handleSaveReceive={handleSaveReceive}
+            handleSaveEmailReceive={handleSaveEmailReceive}
             isConnected={isConnected}
             waStatus={waStatus}
             handleDisconnectWa={handleDisconnectWa}
@@ -650,6 +770,12 @@ export default function BranchDetailPage() {
             setBulkSegment={setBulkSegment}
             bulkBranchId={bulkBranchId}
             setBulkBranchId={setBulkBranchId}
+            bulkTagIds={bulkTagIds}
+            setBulkTagIds={setBulkTagIds}
+            customerTags={customerTags}
+            bulkPreview={bulkPreview}
+            bulkPreviewLoading={bulkPreviewLoading}
+            theme={theme}
             branches={branches}
             bulkMessage={bulkMessage}
             setBulkMessage={setBulkMessage}

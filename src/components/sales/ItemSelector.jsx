@@ -10,12 +10,20 @@ const ItemSelector = ({
     showItemDropdown,
     onAddToCart,
     onScanClick,
+    onDirectScan,
     onAddItemClick,
     onSearchFocus,
     onSearchBlur,
     itemInputRef
 }) => {
     const { t, i18n } = useTranslation();
+
+    const handleKeyDown = (e) => {
+        if (e.key === 'Enter' && itemSearch.trim() && onDirectScan) {
+            e.preventDefault();
+            onDirectScan(itemSearch.trim());
+        }
+    };
 
     return (
         <div className="sales-card sales-search">
@@ -27,6 +35,7 @@ const ItemSelector = ({
                     placeholder={t('scan_barcode_placeholder')}
                     value={itemSearch}
                     onChange={e => setItemSearch(e.target.value)}
+                    onKeyDown={handleKeyDown}
                     onFocus={onSearchFocus}
                     onBlur={onSearchBlur}
                     autoFocus

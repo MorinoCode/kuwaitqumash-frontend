@@ -114,6 +114,7 @@ const BarcodeScanner = ({ isOpen, onClose, onScanSuccess, theme = "dark" }) => {
           Html5QrcodeSupportedFormats.UPC_A,
           Html5QrcodeSupportedFormats.UPC_E,
           Html5QrcodeSupportedFormats.UPC_EAN_EXTENSION,
+          Html5QrcodeSupportedFormats.QR_CODE,
         ],
       };
 
@@ -147,6 +148,7 @@ const BarcodeScanner = ({ isOpen, onClose, onScanSuccess, theme = "dark" }) => {
               Html5QrcodeSupportedFormats.UPC_A,
               Html5QrcodeSupportedFormats.UPC_E,
               Html5QrcodeSupportedFormats.UPC_EAN_EXTENSION,
+              Html5QrcodeSupportedFormats.QR_CODE,
             ],
           };
 

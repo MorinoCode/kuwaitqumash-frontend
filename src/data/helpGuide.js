@@ -1154,4 +1154,174 @@ End of day:
     },
     related: ["whatsapp-troubleshoot", "printing-setup", "start-login"],
   },
+  {
+    id: "customer-tags-import",
+    category: "customers",
+    titles: {
+      fa: "برچسب‌های مشتری و ایمپورت مخاطبین (VCF / CSV)",
+      en: "Customer tags & bulk contact import (VCF / CSV)",
+      ar: "وسوم العملاء واستيراد جهات الاتصال (VCF / CSV)",
+    },
+    answers: {
+      fa: `• در صفحه «مشتریان» با دکمه «مدیریت برچسب‌ها» می‌توانی برچسب‌های دلخواه رنگی (مثل خیاط، عید، ابریشم) بسازی و به مشتریان اختصاص بدهی.
+• در بخش ارسال پیام گروهی واتساپ نیز می‌توانی دقیقاً بر اساس برچسب‌ها (مثلاً فقط مشتریان با برچسب VIP یا خیاط) پیام ارسال کنی.
+• برای افزودن یکجای مخاطبین گوشی، دکمه «ایمپورت مخاطبین» را بزن و فایل خروجی VCF (آیفون یا اندروید) یا CSV (گوگل/اکسل) را آپلود کن؛ شماره‌های تکراری خودکار شناسایی و رد می‌شوند و ایمیل مشتریان نیز ذخیره می‌شود.`,
+      en: `• On the Customers page, use Manage Tags to create custom color-coded tags (e.g. Tailor, Eid, Silk) and filter customers or target WhatsApp bulk campaigns by tags.
+• To import your phone contacts in bulk, click Import Contacts and upload a .vcf (iPhone/Android) or .csv (Google Contacts/Excel) file; duplicates are automatically detected and skipped, and optional customer emails are imported too.`,
+      ar: `• في صفحة العملاء يمكنك إنشاء وسوم مخصصة ملونة (مثل خياط، العيد، حرير) وتصفية العملاء أو استهدافهم في رسائل واتساب الجماعية.
+• لاستيراد جهات الاتصال دفعة واحدة، اضغط «استيراد جهات الاتصال» وارفع ملف VCF (آيفون/أندرويد) أو CSV (جوجل/إكسل)؛ يتم اكتشاف الأرقام المكررة تلقائياً وحفظ البريد الإلكتروني للعميل إن وجد.`,
+    },
+    keywords: {
+      fa: ["برچسب", "تگ", "ایمپورت", "مخاطبین", "vcf", "csv", "آیفون", "اندروید", "مشتریان"],
+      en: ["tags", "customer tags", "import contacts", "vcf", "csv", "vcard", "bulk import"],
+      ar: ["وسوم", "استيراد", "جهات الاتصال", "vcf", "csv", "آيفون", "أندرويد"],
+    },
+    related: ["customers-manage", "whatsapp-bulk"],
+  },
+  {
+    id: "barcode-sku-standard",
+    category: "inventory",
+    titles: {
+      fa: "بارکد استاندارد EAN-13 و کد فروشگاه آنلاین (SKU)",
+      en: "GS1 EAN-13 barcodes & E-Commerce SKU codes",
+      ar: "باركود EAN-13 القياسي ورمز التجارة الإلكترونية (SKU)",
+    },
+    answers: {
+      fa: `• هر پارچه جدید به‌صورت خودکار یک بارکد ۱۳ رقمی استاندارد جهانی GS1 EAN-13 (قابل خواندن با تمام بارکدخوان‌های لیزری و دوربین) و یک کد استاندارد SKU برای فروشگاه آنلاین دریافت می‌کند.
+• در صفحه فروش می‌توانی با بارکدخوان USB (فشار خودکار Enter) یا اسکنر دوربین، هم بارکد EAN-13 و هم کد SKU را اسکن کنی تا کالا مستقیم به سبد اضافه شود.`,
+      en: `• Every new fabric automatically gets a valid 13-digit GS1 EAN-13 barcode (compatible with all USB laser scanners & cameras) plus an E-Commerce SKU code.
+• On the Sales page, scan either the EAN-13 barcode or SKU with a USB scanner (Enter) or phone camera to add the fabric straight to the cart.`,
+      ar: `• يحصل كل قماش جديد تلقائياً على باركود قياسي عالمي GS1 EAN-13 من 13 رقماً بالإضافة إلى رمز SKU قياسي للتجارة الإلكترونية.
+• في صفحة المبيعات يمكنك مسح الباركود أو رمز SKU بجهاز المسح USB أو الكاميرا لإضافة الصنف مباشرة للسلة.`,
+    },
+    keywords: {
+      fa: ["بارکد", "ean13", "ean-13", "sku", "اسکنر", "فروشگاه آنلاین", "برچسب"],
+      en: ["barcode", "ean13", "ean-13", "sku", "ecommerce", "usb scanner", "qr"],
+      ar: ["باركود", "ean13", "sku", "التجارة الإلكترونية", "ماسح"],
+    },
+    related: ["inventory-add", "sales-create"],
+  },
+  {
+    id: "multi-branch-transfers-b2b",
+    category: "inventory",
+    titles: {
+      fa: "انبار مشترک شعب، انتقال بین شعب و تبادل فایل بین فروشگاه‌ها (B2B)",
+      en: "Shared warehouse, inter-branch transfers & B2B file exchange",
+      ar: "المستودع المشترك والتحويل بين الفروع وتبادل الملفات (B2B)",
+    },
+    answers: {
+      fa: `• انبار مشترک: هنگام ثبت یا ویرایش پارچه می‌توانی دسترسی آن را روی «فقط همین شعبه»، «همه شعب (مشترک)» یا «شعب انتخابی» بگذاری.
+• انتقال بین شعب: در صفحه انبار دکمه «انتقال بین شعب» را بزن، مبدأ و مقصد و متراژ را مشخص کن؛ موجودی فوری از مبدأ کم می‌شود و با «تأیید دریافت» در شعبه مقصد بدون تکرار کالا (تجمیع خودکار روی SKU) به انبار مقصد اضافه می‌شود.
+• فروش به فروشگاه دیگر (B2B): روی هر فاکتور عمده یا در انبار، دکمه خروجی فایل را بزن (قیمت خرید محرمانه شما هرگز داخل فایل قرار نمی‌گیرد) تا فروشگاه خریدار با «ورود فایل» همه اقلام را یکجا وارد انبار خود کند.`,
+      en: `• Shared warehouse: when adding/editing a fabric, choose This branch only, All branches (Shared), or Selected branches.
+• Stock transfers: click Transfer Stock in Inventory to dispatch meters from one branch to another; the receiving branch clicks Receive Stock to add it without creating duplicates (auto-merged by SKU).
+• B2B exchange: export a transfer file from Inventory or any invoice (your secret purchase cost is stripped automatically) so another store can import all fabrics in one click.`,
+      ar: `• المستودع المشترك: عند إضافة أو تعديل قماش يمكنك اختيار «هذا الفرع فقط» أو «جميع الفروع» أو «فروع محددة».
+• التحويل بين الفروع: اضغط «نقل بين الفروع» في المخزون لإرسال الأمتار، ويقوم الفرع المستلم بتأكيد الاستلام مع الدمج التلقائي حسب رمز SKU.
+• التبادل بين المتاجر (B2B): صدّر ملف نقل من المخزون أو أي فاتورة (دون إظهار سعر التكلفة السري) ليستورده المتجر المشتري بضغطة واحدة.`,
+    },
+    keywords: {
+      fa: ["انبار مشترک", "انتقال بین شعب", "انتقال", "b2b", "خروجی انبار", "ورود فایل", "شعبه"],
+      en: ["shared warehouse", "transfer stock", "inter-branch", "b2b", "export inventory", "import file"],
+      ar: ["مستودع مشترك", "نقل بين الفروع", "تحويل", "b2b", "تصدير المخزون", "استيراد ملف"],
+    },
+    related: ["inventory-add", "branches"],
+  },
+  {
+    id: "proforma-credit-payments",
+    category: "sales",
+    titles: {
+      fa: "پیش‌فاکتور (Proforma)، فروش نسیه، پرداخت جزئی و تسویه",
+      en: "Proforma quotes, credit/unpaid sales, partial payments & settlement",
+      ar: "الفاتورة المبدئية والبيع الآجل والدفع الجزئي والتسوية",
+    },
+    answers: {
+      fa: `• در صفحه فروش ۴ حالت پرداخت وجود دارد: پرداخت کامل، پرداخت جزئی، نسیه/بعدی و پیش‌فاکتور (Proforma).
+• پیش‌فاکتور (PRF) هیچ موجودی‌ای از انبار کم نمی‌کند و هر زمان مشتری تأیید کرد می‌توانی از صفحه «فاکتورها» آن را با یک کلیک به فاکتور نهایی تبدیل یا لغو کنی.
+• برای فاکتورهای نسیه یا پرداخت جزئی، در صفحه «فاکتورها» فیلتر «بدهکار / جزئی» مانده مطالبات را نشان می‌دهد و با دکمه «تسویه» می‌توانی هر مرحله پرداخت جدید را ثبت کنی تا وضعیت خودکار به «پرداخت‌شده» تغییر کند.`,
+      en: `• The Sales page supports 4 modes: Full Payment, Partial, Pay Later (Unpaid), and Proforma Quote.
+• Proforma quotes (PRF) do NOT deduct inventory until you convert them into a final invoice from the Invoices page.
+• Use the Unpaid / Partial filter on Invoices to track outstanding receivables and click Pay to record partial or full settlements anytime.`,
+      ar: `• تدعم صفحة المبيعات 4 أوضاع: دفع كامل، دفع جزئي، آجل (غير مدفوع)، وفاتورة مبدئية (عرض سعر).
+• الفاتورة المبدئية لا تخصم من المخزون حتى تقوم بتحويلها لفاتورة نهائية من صفحة الفواتير.
+• استخدم تصفية «غير مدفوعة / جزئية» لمتابعة الذمم المستحقة واضغط «تسوية» لتسجيل أي دفعة جديدة.`,
+    },
+    keywords: {
+      fa: ["پیش فاکتور", "پیش‌فاکتور", "نسیه", "قسطی", "پرداخت جزئی", "تسویه", "بدهکار", "proforma", "مطالبات"],
+      en: ["proforma", "quote", "credit", "unpaid", "partial payment", "settle", "balance due", "outstanding"],
+      ar: ["فاتورة مبدئية", "عرض سعر", "آجل", "دفع جزئي", "تسوية", "غير مدفوعة", "الذمم"],
+    },
+    related: ["sales-create", "invoices-list", "shift-closing-summary"],
+  },
+  {
+    id: "invoice-email-notifications",
+    category: "sales",
+    titles: {
+      fa: "ارسال ایمیل فاکتور به صاحب فروشگاه و مشتری (و فاکتور عربی کویت)",
+      en: "Invoice email notifications & Kuwait Arabic invoices",
+      ar: "إرسال الفواتير بالبريد الإلكتروني والفواتير العربية (الكويت)",
+    },
+    answers: {
+      fa: `• تمام فاکتورهای PDF، اسناد مرجوعی و فیش‌های حرارتی ۸۰ میلی‌متری به‌صورت خودکار با نام کالا، نوع پارچه، رنگ و روش پرداخت عربی (مطابق قانون وزارت تجارت کویت MOCI) چاپ می‌شوند؛ حتی اگر پنل شما فارسی باشد.
+• در «مدیریت ← جزئیات شعبه ← دریافت فاکتورها» می‌توانی ایمیل صاحب فروشگاه را تنظیم کنی تا هر فاکتور نهایی خودکار با PDF ایمیل شود.
+• در صفحه «فاکتورها» و پنجره بعد از فروش نیز دکمه «ایمیل» برای ارسال دستی هر فاکتور یا پیش‌فاکتور وجود دارد و می‌توانی ایمیل اختیاری مشتری را روی پروفایلش ذخیره کنی.`,
+      en: `• All PDF invoices, credit notes, and 80mm thermal receipts automatically display Kuwait MOCI-compliant Arabic item names, fabric types, colors, and payment methods regardless of your UI language.
+• Configure the store owner email under Manage → Branch Details → Receive Invoices to auto-email finalized invoices, or click Send Email on any invoice/proforma row to email customers directly.`,
+      ar: `• تصدر جميع فواتير PDF وإشعارات المرتجع وإيصالات 80mm الحرارية باللغة العربية الكاملة (اسم الصنف، القماش، اللون وطريقة الدفع) وفق متطلبات وزارة التجارة الكويتية.
+• يمكنك تفعيل استلام الفواتير تلقائياً بالبريد الإلكتروني من «الإدارة ← تفاصيل الفرع ← استلام الفواتير» أو إرسال أي فاتورة أو عرض سعر يدوياً بالبريد الإلكتروني.`,
+    },
+    keywords: {
+      fa: ["ایمیل", "ایمیل فاکتور", "فاکتور عربی", "کویت", "moci", "ایمیل مشتری", "ارسال ایمیل"],
+      en: ["email", "send email", "invoice email", "arabic invoice", "kuwait", "moci", "customer email"],
+      ar: ["بريد", "إيميل", "إرسال بريد", "فاتورة عربية", "الكويت", "وزارة التجارة"],
+    },
+    related: ["invoices-list", "whatsapp-setup", "shift-closing-summary"],
+  },
+  {
+    id: "shift-closing-summary",
+    category: "sales",
+    titles: {
+      fa: "گزارش خلاصه پایان شیفت (Z-Report) و تطبیق صندوق",
+      en: "End-of-Shift summary (Z-Report) & cash reconciliation",
+      ar: "تقرير نهاية الوردية ومطابقة الصندوق النقدي",
+    },
+    answers: {
+      fa: `• از منوی کناری یا صفحه فاکتورها وارد «گزارش پایان شیفت» شو.
+• تاریخ (امروز، دیروز یا دلخواه) و بازه ساعتی شیفت (کل روز، صبح یا عصر) را انتخاب کن؛ سیستم جمع فروش خالص، تفکیک دقیق دریافتی هر روش پرداخت (نقدی، K-Net، ویزا، لینک)، مرجوعی‌ها، مانده نسیه و لیست کالاهای فروخته‌شده را محاسبه می‌کند.
+• در بخش «تطبیق صندوق نقدی» می‌توانی به‌صورت اختیاری مبلغ نقدی داخل کشو را وارد کنی تا کسری یا اضافی صندوق محاسبه شود، سپس گزارش را روی فیش ۸۰ میلی‌متری چاپ کنی یا به ایمیل/واتساپ صاحب فروشگاه بفرستی.`,
+      en: `• Open Shift Summary from the sidebar or Invoices page to view net sales, payment method breakdown (Cash, K-Net, Visa, Link, Cheque), refunds, new unpaid balances, items sold, and staff totals for any date or shift hours.
+• Optionally enter your counted cash drawer total to compute cash variance, then print an 80mm Z-Report, download A4 PDF, or send directly to the owner via Email or WhatsApp.`,
+      ar: `• افتح «ملخص الوردية» من القائمة الجانبية أو صفحة الفواتير لعرض صافي المبيعات وتفصيل طرق الدفع والمرتجعات وآجل اليوم والأصناف المباعة لأي تاريخ أو فترة وردية.
+• يمكنك إدخال النقد الفعلي المعدود لحساب فرق الصندوق، ثم طباعة تقرير 80mm أو تنزيل PDF أو إرساله مباشرة لمالك المتجر بالبريد أو واتساب.`,
+    },
+    keywords: {
+      fa: ["پایان شیفت", "گزارش شیفت", "تسویه روزانه", "z-report", "صندوق نقدی", "کسری صندوق", "خلاصه روز"],
+      en: ["shift summary", "end of shift", "z-report", "daily closing", "cash reconciliation", "cash drawer"],
+      ar: ["نهاية الوردية", "ملخص الوردية", "إغلاق اليوم", "مطابقة الصندوق", "تقرير يومي"],
+    },
+    related: ["daily-routine", "invoice-email-notifications", "dashboard"],
+  },
+  {
+    id: "backdate-edit-invoices",
+    category: "sales",
+    titles: {
+      fa: "ثبت فاکتور با تاریخ گذشته و ویرایش فاکتورهای ثبت‌شده",
+      en: "Backdated invoice entry & editing existing invoices",
+      ar: "تسجيل فواتير بتاريخ سابق وتعديل الفواتير",
+    },
+    answers: {
+      fa: `• اگر روزی فروشگاه شلوغ بود، روز بعد در بالای صفحه «فروش جدید» تاریخ فاکتور را روی «دیروز» یا تاریخ گذشته تنظیم کن (تاریخ آینده مجاز نیست؛ فروشنده تا ۳۰ روز قبل و مدیر/مالک بدون محدودیت).
+• مالک فروشگاه و مدیر شعبه می‌توانند در صفحه «فاکتورها» با دکمه «ویرایش» تاریخ، مشتری، متراژ/قیمت/اقلام، پرداخت‌ها و توضیحات هر فاکتور غیرمرجوعی را اصلاح کنند؛ موجودی انبار به‌صورت خودکار اصلاح می‌شود و سابقه دقیق ویرایش ذخیره می‌گردد.`,
+      en: `• On busy days, use the Invoice Date selector at the top of New Sale to record yesterday's or past-date invoices (future dates are blocked; sales staff up to 30 days, managers/owners unlimited).
+• Store owners and branch managers can click Edit on any non-refunded invoice in Invoices to update date, customer, items (with automatic inventory reconciliation), payments, and notes, with a full edit history log.`,
+      ar: `• في الأيام المزدحمة يمكنك اختيار «تاريخ الفاتورة» أعلى صفحة «بيع جديد» لتسجيل فواتير أمس أو تواريخ سابقة (التواريخ المستقبلية غير مسموحة).
+• يمكن لمالك المتجر ومدير الفرع الضغط على «تعديل» في صفحة الفواتير لتعديل التاريخ أو العميل أو الأصناف (مع تصحيح المخزون تلقائياً) والدفعات، مع حفظ سجل كامل للتعديلات.`,
+    },
+    keywords: {
+      fa: ["تاریخ گذشته", "فاکتور دیروز", "ویرایش فاکتور", "اصلاح فاکتور", "تغییر فاکتور", "سابقه ویرایش"],
+      en: ["backdate", "yesterday invoice", "edit invoice", "modify invoice", "edit history", "past date"],
+      ar: ["تاريخ سابق", "فاتورة أمس", "تعديل الفاتورة", "تصحيح فاتورة", "سجل التعديلات"],
+    },
+    related: ["sales-create", "invoices-list", "shift-closing-summary"],
+  },
 ];

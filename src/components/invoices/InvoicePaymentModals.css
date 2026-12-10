@@ -1,0 +1,196 @@
+.inv-pay-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1200;
+    padding: 1rem;
+}
+
+.inv-pay-modal {
+    width: 100%;
+    max-width: 480px;
+    border-radius: 14px;
+    padding: 1.25rem 1.4rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.inv-pay-modal--dark {
+    background: #18181b;
+    color: #f4f4f5;
+}
+
+.inv-pay-modal--light {
+    background: #ffffff;
+    color: #0f172a;
+}
+
+.inv-pay-modal__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.inv-pay-modal__header h3 {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.05rem;
+}
+
+.inv-pay-modal__close {
+    background: transparent;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.inv-pay-modal__notice {
+    margin: 0;
+    font-size: 0.84rem;
+    padding: 0.6rem 0.8rem;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    color: #f59e0b;
+}
+
+.inv-pay-modal__summary {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.65rem;
+    padding: 0.75rem;
+    border-radius: 10px;
+    background: rgba(148, 163, 184, 0.08);
+    font-size: 0.84rem;
+}
+
+.inv-pay-modal__summary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.inv-pay-modal__summary span {
+    opacity: 0.7;
+    font-size: 0.75rem;
+}
+
+.inv-pay-modal__summary--due strong {
+    color: #f59e0b;
+}
+
+.inv-pay-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.inv-pay-modal__modes {
+    display: flex;
+    gap: 0.45rem;
+    flex-wrap: wrap;
+}
+
+.inv-pay-modal__mode {
+    flex: 1;
+    padding: 0.48rem 0.6rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.82rem;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.inv-pay-modal__mode--active {
+    background: rgba(45, 212, 191, 0.16);
+    border-color: #2dd4bf;
+    color: #2dd4bf;
+    font-weight: 700;
+}
+
+.inv-pay-modal__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.inv-pay-modal__field label {
+    font-size: 0.82rem;
+    opacity: 0.85;
+}
+
+.inv-pay-modal__field input,
+.inv-pay-modal__field select {
+    padding: 0.6rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: transparent;
+    color: inherit;
+    font-size: 0.9rem;
+}
+
+.inv-pay-modal--dark .inv-pay-modal__field select option {
+    background: #18181b;
+    color: #f4f4f5;
+}
+
+.inv-pay-modal__amount-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.inv-pay-modal__amount-row input {
+    flex: 1;
+}
+
+.inv-pay-modal__fill-btn {
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgba(45, 212, 191, 0.45);
+    background: rgba(45, 212, 191, 0.14);
+    color: #2dd4bf;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.inv-pay-modal__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    margin-top: 0.4rem;
+}
+
+.inv-pay-modal__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.55rem 1.05rem;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1px solid transparent;
+}
+
+.inv-pay-modal__btn--primary {
+    background: #2dd4bf;
+    color: #09090b;
+}
+
+.inv-pay-modal__btn--secondary {
+    background: rgba(148, 163, 184, 0.14);
+    border-color: rgba(148, 163, 184, 0.3);
+    color: inherit;
+}

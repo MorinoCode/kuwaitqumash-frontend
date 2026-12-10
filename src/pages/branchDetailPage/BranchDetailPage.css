@@ -264,6 +264,17 @@
 .branch-detail__bulk-field { display: flex; flex-direction: column; }
 .branch-detail__bulk-actions { display: flex; align-items: flex-end; }
 .branch-detail__card--bulk { max-width: 640px; }
+.branch-detail__bulk-preview {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.5rem;
+  background: rgba(45, 212, 191, 0.1);
+  border: 1px solid rgba(45, 212, 191, 0.25);
+  font-size: 0.85rem;
+  align-self: flex-start;
+}
 @media (max-width: 640px) {
   .branch-detail__bulk-row { grid-template-columns: 1fr; }
   .branch-detail__bulk-actions { align-items: stretch; }

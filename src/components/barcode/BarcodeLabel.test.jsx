@@ -61,4 +61,25 @@ describe("BarcodeLabel", () => {
     renderWithProviders(<BarcodeLabel item={item} />);
     expect(document.querySelector(".barcode-label__barcode-wrapper svg")).toBeTruthy();
   });
+
+  it("renders valid GS1 EAN-13 barcodes and displays distinct SKU without trailing K on pattern", () => {
+    renderWithProviders(
+      <BarcodeLabel
+        item={{
+          ...item,
+          barcode: "2001234567893",
+          sku: "SI-PLA-BLA-4K9M",
+        }}
+      />,
+    );
+    expect(document.querySelector(".barcode-label__code").textContent).toBe(
+      "2001234567893",
+    );
+    expect(document.querySelector(".barcode-label__sku").textContent).toBe(
+      "SKU: SI-PLA-BLA-4K9M",
+    );
+    expect(document.querySelector(".barcode-label__detail-item").textContent).toBe(
+      "Plain",
+    );
+  });
 });
